@@ -1,0 +1,218 @@
+.upgrade-guide {
+  max-width: 1180px;
+}
+.upgrade-heading,
+.upgrade-guide dt,
+.upgrade-warning h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.upgrade-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.upgrade-heading .outline {
+  background: #fff;
+  font-size: 14px;
+}
+.upgrade-guide > p {
+  margin: 8px 0 24px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.upgrade-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(275px, 32%);
+  gap: clamp(16px, 2vw, 28px);
+  align-items: start;
+}
+.upgrade-guide :is(p, dd) {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.upgrade-guide code {
+  font:
+    0.9em/1.5 ui-monospace,
+    monospace;
+  color: #243c62;
+  background: #eef3fa;
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+.upgrade-guide .console-surface {
+  padding: clamp(18px, 2.2vw, 32px);
+}
+.upgrade-guide h2,
+.upgrade-guide h3 {
+  letter-spacing: -0.02em;
+}
+.upgrade-steps ol {
+  padding: 0;
+  list-style: none;
+  margin: 24px 0 0;
+  counter-reset: upgrade;
+}
+.upgrade-steps li {
+  padding: 2px 0 26px 46px;
+  counter-increment: upgrade;
+  position: relative;
+}
+.upgrade-steps li:last-child {
+  padding-bottom: 0;
+}
+.upgrade-steps li::before {
+  content: counter(upgrade);
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  color: #075bce;
+  background: #e9f2ff;
+  border-radius: 50%;
+  font-weight: 700;
+}
+.upgrade-steps li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset: 35px auto 5px 14px;
+  width: 2px;
+  background: #dce8f7;
+}
+.upgrade-steps h3 {
+  font-size: 17px;
+  line-height: 1.45;
+}
+.upgrade-steps p {
+  margin: 6px 0 0;
+}
+.upgrade-steps .primary {
+  margin-top: 13px;
+  font-size: 14px;
+  min-height: 40px;
+  padding: 8px 15px;
+}
+.upgrade-steps .upgrade-docker {
+  margin-top: 12px;
+  padding-left: 12px;
+  border-left: 3px solid #abc9f6;
+  font-size: 14px;
+}
+.upgrade-guide aside {
+  display: grid;
+  gap: 18px;
+}
+.upgrade-guide dl {
+  margin: 18px 0 0;
+}
+.upgrade-guide dl > div + div {
+  border-top: 1px solid var(--border);
+  margin-top: 16px;
+  padding-top: 16px;
+}
+.upgrade-guide dt {
+  font-weight: 700;
+}
+.upgrade-guide dt svg {
+  color: #1663ca;
+}
+.upgrade-guide dd,
+.upgrade-warning p {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 6px 0 0;
+}
+.upgrade-warning {
+  background: #fff9ed;
+  border: 1px solid #eed9b2;
+  border-radius: 10px;
+  padding: clamp(16px, 1.7vw, 24px);
+}
+.upgrade-warning h2 {
+  font-size: 16px;
+  color: #714100;
+}
+.upgrade-warning svg {
+  flex-shrink: 0;
+}
+.upgrade-warning p {
+  color: #694b23;
+}
+@media (max-width: 1020px) and (min-width: 961px), (max-width: 800px) {
+  .upgrade-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 540px) {
+  .upgrade-guide > p {
+    font-size: 15px;
+    margin-bottom: 18px;
+  }
+  .upgrade-steps li {
+    padding: 0 0 21px;
+  }
+  .upgrade-steps h3 {
+    padding-left: 38px;
+    min-height: 30px;
+    display: flex;
+    align-items: center;
+    font-size: 16px;
+  }
+  .upgrade-steps li::after {
+    display: none;
+  }
+}
+@media print {
+  .console-app:has(.upgrade-guide) {
+    display: block;
+    background: white;
+  }
+  .console-app:has(.upgrade-guide) :is(.console-header, .console-rail, .upgrade-heading button) {
+    display: none;
+  }
+  .console-page:has(.upgrade-guide) {
+    padding: 0;
+  }
+  .upgrade-guide :is(p, dd, dt, .upgrade-docker) {
+    font-size: 10pt;
+    line-height: 1.4;
+  }
+  .upgrade-guide .upgrade-columns {
+    display: block;
+  }
+  .upgrade-guide :is(li, aside) {
+    break-inside: avoid;
+  }
+  .upgrade-guide :is(.console-surface, .upgrade-warning) {
+    padding: 10px 0;
+    border: none;
+  }
+  .upgrade-guide :is(.upgrade-steps ol, dl) {
+    margin-top: 10px;
+  }
+  .upgrade-guide .upgrade-steps li {
+    padding-bottom: 12px;
+  }
+  .upgrade-guide .upgrade-steps .primary {
+    background: white;
+    color: inherit;
+    min-height: 0;
+    padding: 0;
+    margin-top: 4px;
+  }
+  .upgrade-guide dl {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .upgrade-guide dl > div + div {
+    border: none;
+    padding: 0;
+    margin: 0;
+  }
+  .upgrade-guide aside {
+    gap: 4px;
+  }
+}

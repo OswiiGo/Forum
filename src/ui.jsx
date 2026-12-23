@@ -11,6 +11,8 @@ import {
   EyeOff,
 } from 'lucide-react';
 
+import { seedAvatar } from './avatarSeed';
+
 export const ForumContext = createContext(null);
 export const useForum = () => useContext(ForumContext);
 
@@ -154,17 +156,22 @@ export function Language() {
   );
 }
 export function Avatar({ person }) {
-  const n = person.name,
-    initials = n
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((w) => Array.from(w)[0])
-      .join('')
-      .toUpperCase();
+  const {
+    state: { user },
+  } = useForum();
+  const [failed, setFailed] = useState(null);
+  // Cached posts may still carry an older URL after the viewer changes or resets their avatar.
+  const src = (user?.id === person.id ? user : person).avatarUrl;
+  const custom = src && src !== failed;
   return (
-    <span className={'avatar a' + (person.id % 6)} aria-hidden>
-      {initials}
-    </span>
+    <img
+      className="avatar"
+      alt=""
+      width={45}
+      height={45}
+      src={custom ? src : seedAvatar(person.id)}
+      onError={custom ? () => setFailed(src) : undefined}
+    />
   );
 }
 export function Member({ person }) {

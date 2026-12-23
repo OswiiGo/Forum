@@ -18,7 +18,13 @@ The hosted demo opens as a guest. Use **Demo tools → Try user** to participate
 
 ## Run locally
 
-Install Node.js 24 or later and npm. Use a fresh directory and an empty database.
+### Use the downloadable Free Edition
+
+[Download the 0.8.0 ZIP](https://oswiigo.com/downloads/OsWiiGo-Forum-0.8.0.zip) and [SHA-256 checksum](https://oswiigo.com/downloads/OsWiiGo-Forum-0.8.0.zip.sha256). Extract the whole archive into a new directory. In the folder containing `package.json`, run `npm start` with Node.js 24 or later. The ZIP includes the built interface, server and database drivers. You can also use the Docker Compose instructions below.
+
+### Build from source
+
+Install Node.js 24 or later and npm. For a new site, use a fresh directory and an empty database. For an existing installation, follow the upgrade guide below.
 
 ```sh
 git clone https://github.com/OswiiGo/Forum.git
@@ -38,11 +44,35 @@ npm start
 docker compose -p oswiigo-forum-free up -d --build
 ```
 
-The service listens on the host's loopback port 4180. When prompted, retrieve the setup token privately from `/app/data/setup-token` inside the container. Keep the named volume across restarts.
+The service listens on the host's loopback port 4180. When prompted, retrieve the setup token privately from `/app/data/setup-token` inside the container. Keep the original Compose project name and named volume across restarts and upgrades. Native Node.js and Compose installations use separate data locations by default.
+
+### Build the downloadable ZIP
+
+With Node.js 24 or later and Info-ZIP `zip` and `unzip` installed, run `npm ci` in a clean source checkout, then run the following command.
+
+```sh
+node scripts/build-distribution.mjs
+```
+
+The script builds production assets, bundles the server and its workers, verifies the ZIP and writes it alongside its SHA-256 checksum in `release/`. To select another output directory, pass its path as the first argument. No running forum or configured database is needed.
 
 ## Data and deployment
 
-This source edition has its own database schema. Give it a **new database and a separate data directory**. Do not point it at an existing installation from a different distribution. There is no in-place migration between those distributions.
+### Upgrade without reinstalling
+
+The GitHub and full editions use **the same storage schema**. Version 0.8.0 can upgrade a GitHub 0.7.1 site in place, including existing memberships, media, moderator permissions, sessions and the original installation ID.
+
+1. After [purchasing Commercial](https://oswiigo.com/checkout.html), download the full package and the `.license` file from the payment confirmation page. With an existing valid license, you can [download the full package again](https://oswiigo.com/checkout.html#download). Downloading does not bind the license to a forum.
+2. Stop the old service and back up the data directory and database together. Extract the full package into a separate folder. Reuse the existing database and **the same absolute `DATA_DIR`**. With Compose, reuse the original project name and volume. Start only the new program. It applies the migration automatically. If the setup wizard appears, stop and verify the data mount.
+3. Check your existing community. Sign in as the original administrator and upload the license at `/console/license`. The first online activation binds it to this forum.
+
+See [step-by-step instructions](docs/DATABASES.md#upgrade-from-a-github-installation) or `/console/upgrade`.
+
+The public repository includes the shared table definitions. The license activation service, paid membership processing and merchant integrations are outside this repository.
+
+### Profile pictures
+
+Choose **Edit avatar** from the account menu to upload a PNG, JPEG or WebP image, adjust the crop and save. Restore the default at any time. The circular defaults use [Toon Head](https://www.dicebear.com/styles/toon-head/) by Johan Melin, adapted by DiceBear under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Each browser generates them locally from the account ID.
 
 For public access, terminate HTTPS at a reverse proxy, set `PUBLIC_ORIGIN` to the exact site origin, and keep the API out of caches. Run one writer per database. Back up the entire data directory together with the matching database before upgrading. See [storage and recovery](docs/DATABASES.md) and the [configuration template](.env.example).
 

@@ -32,6 +32,7 @@ import {
   useLoad,
 } from './ui';
 import { MediaList } from './Media';
+import { AvatarButton } from './AvatarEditor';
 import './social.css';
 
 const profilePath = (id) => '#/profile/' + id;
@@ -535,7 +536,7 @@ export function Profile() {
         <>
           <section className="profile-head">
             <div className="profile-identity">
-              <Avatar person={profile} />
+              {user?.id === profile.id ? <AvatarButton /> : <Avatar person={profile} />}
               <div>
                 <h1>
                   <Member person={profile} />

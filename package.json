@@ -1,6 +1,6 @@
 {
   "name": "oswiigo-forum-free",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -13,6 +13,8 @@
     "check": "npm run build && npm test"
   },
   "devDependencies": {
+    "@dicebear/core": "9.4.3",
+    "@dicebear/toon-head": "9.4.3",
     "@vitejs/plugin-react": "6.4.0",
     "lucide-react": "1.95.0",
     "react": "19.3.1",

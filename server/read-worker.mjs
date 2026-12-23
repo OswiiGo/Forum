@@ -1,3 +1,4 @@
+import { attachAvatars } from './avatar.mjs';
 // Only bounded, read-only routes run here. Keep authorization,
 // attachment metadata and the page of content in the same database snapshot.
 import { parentPort, workerData } from 'node:worker_threads';
@@ -24,6 +25,7 @@ parentPort.on('message', (request) => {
       path === '/api/state'
         ? state(db, user)
         : forumRoute({ db, user, media }, 'GET', path, new URLSearchParams(query), {});
+    attachAvatars(db, result);
     db.exec('COMMIT');
     parentPort.postMessage({ status: 200, body: JSON.stringify(result) });
   } catch (error) {

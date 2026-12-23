@@ -1,3 +1,4 @@
+import { attachAvatars, avatarPath, changeAvatar, serveAvatar } from './avatar.mjs';
 import { membership } from './membership.mjs';
 import { installed, readSite, state } from './db.mjs';
 import { invites, register } from './invites.mjs';
@@ -12,6 +13,7 @@ import {
   matches,
   readJson,
   requireAdmin,
+  requireUser,
   session,
   sessionDigest,
 } from './security.mjs';
@@ -99,6 +101,7 @@ export function createApi({ db, access, env, authGuard }) {
     res.setHeader('Cache-Control', 'private, no-store');
     const { pathname: path, searchParams: query } = url;
     const { method } = req;
+    const reply = (data) => json(res, 200, attachAvatars(db, data));
     const mutating = method !== 'GET' && method !== 'HEAD';
     if (mutating) access.checkOrigin(req);
     if (db.closed && readers) {
@@ -126,7 +129,7 @@ export function createApi({ db, access, env, authGuard }) {
     }
     if (path === '/api/state' && !mutating) {
       const user = ready ? getUser(db, req, access.secure) : null;
-      return json(res, 200, state(db, user, access.requiresToken));
+      return reply(state(db, user, access.requiresToken));
     }
     if (!ready && !(['/api/setup', '/api/setup/database'].includes(path) && method === 'POST')) {
       fail(409, 'not_installed', 'Complete the installation first.');
@@ -140,7 +143,18 @@ export function createApi({ db, access, env, authGuard }) {
       ['/api/register', '/api/login', '/api/setup', '/api/setup/database', '/api/logout'].includes(path)
     ) {
       rate(path + ':' + ip, path === '/api/logout' ? 60 : 15);
-      return json(res, 200, await auth(req, res, path, await readJson(req)));
+      return reply(await auth(req, res, path, await readJson(req)));
+    }
+    const avatar = avatarPath.exec(path);
+    if (avatar && !mutating) return serveAvatar(db, req, res, avatar);
+    if (path === '/api/me/avatar' && (method === 'PUT' || method === 'DELETE')) {
+      const current = () => getUser(db, req, access.secure);
+      const user = current();
+      requireUser(user);
+      rate('avatar:' + user.id, 12);
+      const data = await readJson(req, method === 'PUT' ? 700 * 1024 : 128 * 1024);
+      if (current()?.id !== user.id) fail(401, 'unauthorized', 'Please sign in.');
+      return json(res, 200, changeAvatar(db, user, method, data));
     }
     const logo = /^\/api\/logo\/([a-f0-9]{64})$/.exec(path);
     if (logo && !mutating) return serveLogo(db, res, logo[1]);
@@ -152,7 +166,7 @@ export function createApi({ db, access, env, authGuard }) {
       requireAdmin(getUser(db, req, access.secure));
       if (method === 'PUT') uploadLogo(db, data.dataUrl);
       else db.exec('DELETE FROM site_logo');
-      return json(res, 200, state(db, user));
+      return reply(state(db, user));
     }
     if (path === '/api/media' && method === 'POST') {
       const current = () => getUser(db, req, access.secure);
@@ -168,7 +182,7 @@ export function createApi({ db, access, env, authGuard }) {
     const invite = /^\/api\/invites(?:\/(\d+))?$/.exec(path);
     if (invite) return json(res, 200, invites(db, user, method, invite[1], input, query));
     const result = forumRoute({ db, user, media }, method, path, query, input);
-    return json(res, 200, result);
+    return reply(result);
   }
   api.close = () => {
     readers?.close();

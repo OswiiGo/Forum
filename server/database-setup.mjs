@@ -20,7 +20,7 @@ const corrupt = () => {
 const fields = ['engine', 'host', 'port', 'username', 'password', 'database', 'ssl'];
 const stat = (path) => lstatSync(path, { throwIfNoEntry: false });
 const identity = (db) =>
-  db.prepare('SELECT installation_id FROM forum_installation WHERE id=1').get()?.installation_id;
+  db.prepare('SELECT f.installation_id FROM forum_installation f JOIN forum_license l ON f.id=l.id AND f.installation_id=l.installation_id WHERE f.id=1').get()?.installation_id;
 
 function fromSettings(input, env) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) invalid();

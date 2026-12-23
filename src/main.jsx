@@ -16,6 +16,7 @@ import {
   X,
   Plus,
   ChevronDown,
+  Camera,
   UserPlus,
 } from 'lucide-react';
 import {
@@ -34,6 +35,7 @@ import {
 } from './ui';
 import { Setup } from './Setup';
 import { Auth } from './Auth';
+import { AvatarEditor } from './AvatarEditor';
 import { Topics, Thread, Composer } from './Discussions';
 import { HomeFeed, Profile } from './Social';
 import { accessKey } from './moderatorAccess';
@@ -315,6 +317,18 @@ export function ForumShell({ preview = false }) {
                         <small>{t('View profile', '查看主页')}</small>
                       </a>
                       <button
+                        type="button"
+                        className="plain account-avatar"
+                        aria-haspopup="dialog"
+                        onClick={() => {
+                          setMenu(false);
+                          setModal('avatar');
+                        }}
+                      >
+                        <Camera size={17} aria-hidden />
+                        {t('Edit avatar', '编辑头像')}
+                      </button>
+                      <button
                         className="plain account-exit"
                         onClick={() =>
                           run(async () => {
@@ -567,6 +581,7 @@ function App() {
       ) : (
         <ForumShell />
       )}
+      {modal === 'avatar' && state?.user && <AvatarEditor key={state.user.id} />}
     </ForumContext.Provider>
   );
 }

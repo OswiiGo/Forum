@@ -143,7 +143,7 @@ export function createMediaStore(db, dir) {
     if (!uuid.test(id)) missing();
     const row = db
       .prepare(
-        `SELECT m.mime,m.byte_size,t.user_id,t.category_id,t.members_only,
+        `SELECT m.mime,m.byte_size,t.user_id,t.category_id,t.members_only,t.required_plan_id,
           r.user_id AS reply_author,qt.id AS pending_topic,qr.id AS pending_reply FROM media m
      LEFT JOIN replies r ON r.id=m.reply_id JOIN topics t ON t.id=COALESCE(m.topic_id,r.topic_id)
      LEFT JOIN review_queue qt ON qt.topic_id=t.id

@@ -15,7 +15,7 @@ async function setup(t) {
   return { app, admin, user, guest: app.client() };
 }
 
-test('the free installation has its own schema and exposes no checkout or activation routes', async (t) => {
+test('the shared installation keeps all data in place and exposes no checkout or activation routes', async (t) => {
   const { app, admin, guest } = await setup(t);
   for (const viewer of [guest, admin]) {
     const state = await viewer.get('state');
@@ -25,11 +25,15 @@ test('the free installation has its own schema and exposes no checkout or activa
     for (const path of ['merchant', 'license']) await viewer.put(path, {}, 404);
     await viewer.post('payments/checkout', {}, 404);
   }
-  assert.equal(app.db.prepare('PRAGMA user_version').get().user_version, 1);
-  assert.equal(app.db.prepare('PRAGMA application_id').get().application_id, 0x4f574746);
+  assert.equal(app.db.prepare('PRAGMA user_version').get().user_version, 6);
+  assert.equal(app.db.prepare('PRAGMA application_id').get().application_id, 0x4f57474f);
   const tables = app.db.prepare("SELECT name FROM sqlite_schema WHERE type='table'").all();
   assert(tables.some(({ name }) => name === 'memberships'));
-  for (const { name } of tables) assert.doesNotMatch(name, /payment|merchant|license|subscription|checkout/i);
+  for (const name of ['forum_installation', 'forum_license', 'payment_plans', 'payment_orders', 'user_avatars'])
+    assert(tables.some(t => t.name === name));
+  assert.equal(app.db.prepare('SELECT COUNT(*) AS n FROM payment_orders').get().n, 0);
+  assert.equal(app.db.prepare('SELECT installation_id FROM forum_installation').get().installation_id,
+    app.db.prepare('SELECT installation_id FROM forum_license').get().installation_id);
 });
 
 test('only administrators may grant time-limited access to eligible accounts', async (t) => {

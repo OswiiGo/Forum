@@ -7,6 +7,7 @@ import {
   Layers,
   Settings,
   Palette,
+  CircleArrowUp,
   MailPlus,
   LogOut,
   Menu,
@@ -17,8 +18,9 @@ import {
   ShieldCheck,
   ArrowLeft,
 } from 'lucide-react';
-import { useForum, Avatar, SiteIcon, api, useAction, ErrorNote, Language } from './ui';
+import { useForum, SiteIcon, api, useAction, ErrorNote, Language } from './ui';
 import { Auth } from './Auth';
+import { AvatarButton } from './AvatarEditor';
 import { General, Categories, Users as People } from './Settings';
 import { Invitations } from './Invitations';
 import { Appearance } from './Appearance';
@@ -26,6 +28,7 @@ import { Moderators } from './Moderators';
 import { Moderation } from './Moderation';
 import { Review } from './Review';
 import { Overview } from './Overview';
+import { Upgrade } from './Upgrade';
 import './console.css';
 
 const sections = [
@@ -46,6 +49,7 @@ const sections = [
     [
       ['general', Settings, 'General', '基本设置', General],
       ['appearance', Palette, 'Appearance', '外观', Appearance],
+      ['upgrade', CircleArrowUp, 'Upgrade guide', '升级指南', Upgrade],
     ],
   ],
 ];
@@ -110,7 +114,7 @@ function Navigation({ selected, close }) {
         ))}
       </nav>
       <div className="console-operator">
-        <Avatar person={user} />
+        <AvatarButton onOpen={close} />
         <div>
           <strong title={user.name}>{user.name}</strong>
           <small>{user.role === 'admin' ? t('Administrator', '管理员') : t('Moderator', '版主')}</small>
@@ -279,7 +283,7 @@ export default function Console() {
           key={section + consoleQuery}
           data-page={section}
         >
-          {Panel === Overview || Panel === Appearance ? (
+          {Panel === Overview || Panel === Appearance || Panel === Upgrade ? (
             <Panel />
           ) : (
             <>

@@ -151,8 +151,8 @@ for (const engine of ['postgresql', 'mysql']) {
       assert.equal(state.categories.length, 4);
       assert.equal(state.edition, 'free');
       const marker = app.db.prepare('SELECT product,version FROM forum_schema WHERE id=1').get();
-      assert.equal(marker.product, 'OsWiiGo Forum Free');
-      assert.equal(marker.version, 1);
+      assert.equal(marker.product, 'OsWiiGo Forum');
+      assert.equal(marker.version, 4);
       assert.equal(app.db.engine, engine);
       assert.equal(existsSync(join(dir, 'forum.sqlite')), false);
       await admin('POST', 'setup', owner, 409);

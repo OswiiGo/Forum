@@ -2,7 +2,7 @@
 
 ## Choose storage in the installer
 
-Use Node.js 24 or later. Run `npm ci`, `npm run build` and `npm start`. Use a dedicated data directory and a new database for this source edition. Open the installation page at `http://127.0.0.1:4180/` locally, or use the site's public HTTPS address. Keep the site private until setup is complete. If asked, enter the server's `SETUP_TOKEN` or read the generated token in `DATA_DIR/setup-token`.
+Use Node.js 24 or later. Start the downloadable package with `npm start`. For a source checkout, first run `npm ci` and `npm run build`. For a new installation, use a dedicated data directory and an empty database. Open the installation page at `http://127.0.0.1:4180/` locally, or use the site's public HTTPS address. Keep the site private until setup is complete. If asked, enter the server's `SETUP_TOKEN` or read the generated token in `DATA_DIR/setup-token`.
 
 | Engine | Storage | Default port |
 | --- | --- | --- |
@@ -47,5 +47,30 @@ At startup a missing, damaged or mismatched configuration, unknown schema or occ
 
 - Stop the application and back up the entire private data directory. This includes uploaded files in `media/`, the installation binding and any stored credentials. Protect the backups and store deployment secrets separately.
 - For PostgreSQL and MySQL take a matching native backup including the schema, indexes, sequences and data. Restore the database and volume together. For SQLite preserve the whole directory, including any journal files.
-- On upgrade, keep the existing engine, volume and connection settings. Only start this edition against a matching Free Edition schema or an empty database. A new database has a different identity. The installer does not convert between engines.
+- On upgrade, keep the existing engine, volume and connection settings. Both editions use the same schema. Existing sites keep their database and data directory. A new database has a different identity. The installer does not convert between engines.
 - To roll back, restore the backup with its matching application version. An older release rejects newer schemas.
+
+## Upgrade from a GitHub installation
+
+Free and Commercial share a database schema starting in **0.8.0**. A GitHub 0.7.1 installation can upgrade directly using the same database engine.
+
+Get the full package before stopping the service. The public download is the Free edition. When you [buy a license](https://oswiigo.com/checkout.html), save both the full package and the `.license` file on the payment confirmation page. If you already have a valid license, [download the full package again](https://oswiigo.com/checkout.html#download) using your original file. Downloading does not bind your license.
+
+1. Record the absolute path to the current `DATA_DIR`, the running version and the active server settings. Stop the old service and disable automatic restarts. Keep its program files separate from its data.
+2. While the site is stopped, back up the full data directory, including the installation identity, keys, media and any SQLite journal files. For external databases, take a matching backup of the entire database. Verify that both backups can be read.
+3. Unpack the full package into a new application directory. Keep the old program intact. Use the original environment and the **same absolute data path**, including the existing `database.id` file. Retain the same database connection or wizard configuration, TLS files, proxy settings and site origin. Container operators must reuse the exact existing data volume mounted at `/app/data` and preserve the original service environment. A new Compose project name can select a new volume.
+4. Start only the new program. It checks the installation identity and applies pending schema additions. If a setup wizard appears on an existing site, stop and check the data mount and configuration. Do not initialize another forum. Check existing logins, content, memberships and files.
+5. The full program can run in Free mode. To activate Commercial, use the original administrator account and open **Administration → License** (`/console/license`). Upload the signed file there. The first online activation binds it to the existing installation ID. A general membership stays valid until its original expiry. It does not grant a specific tier.
+
+If a rollback is needed, stop the service and restore the old application together with its matching database and data volume from the same backup. Keep both backups until after verification.
+
+## 从 GitHub 免费版原地升级
+
+从 0.8.0 起，免费版与商业版共用一套数据库结构。GitHub 0.7.1 可直接升级，原数据库引擎保持不变。
+
+停服前请先取得完整运行包。官网公开下载的是免费版。[购买许可证](https://oswiigo.com/checkout.html)后，在付款成功页保存完整运行包与 `.license` 文件。已有有效许可证的用户可[凭原文件重新下载](https://oswiigo.com/checkout.html#download)。下载不会绑定许可证。
+
+1. 记下当前程序版本、配置及 `DATA_DIR` 绝对路径，停掉旧进程并暂停自动重启。备份整个数据目录和密钥。外部数据库还须备份同一时间点的完整数据库，并确认可恢复。
+2. 将完整运行包解压到新目录，保留旧程序。沿用原站点配置、数据库和 `DATA_DIR`，保留 `database.id`、媒体文件及连接凭证。Docker 必须复用原命名卷并挂载到 `/app/data`，避免用新项目名创建空卷。
+3. 仅启动新服务。程序核对原安装身份并补齐缺失的表和字段。若意外出现安装向导，停服核对挂载和连接，切勿再次初始化。确认账号、主题、附件和会期后，用原管理员账号在 `/console/license` 上传许可证。首次联网激活成功后绑定原安装 ID。未激活时仍以免费模式运行。
+4. 如需回滚，请停服并同时还原升级前的程序、数据库和整个数据目录。保留备份直至验收结束。

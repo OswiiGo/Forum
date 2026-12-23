@@ -684,44 +684,17 @@ main {
   margin-top: 21px;
 }
 .avatar {
-  display: inline-grid;
-  place-items: center;
+  display: block;
   flex-shrink: 0;
-  font-weight: 750;
+  object-fit: cover;
+  background: var(--tint);
   border-radius: 50%;
   width: 45px;
   height: 45px;
-  font-size: 16px;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
 }
 .account .avatar {
   width: 40px;
   height: 40px;
-}
-.a0 {
-  background: #fae1eb;
-  color: #8f224f;
-}
-.a1 {
-  background: #d8edff;
-  color: #154278;
-}
-.a2 {
-  background: #e8dfff;
-  color: #48258c;
-}
-.a3 {
-  background: #d6f1e8;
-  color: #105944;
-}
-.a4 {
-  background: #fff0ca;
-  color: #935408;
-}
-.a5 {
-  background: #e0e5fa;
-  color: #304184;
 }
 .meta,
 .person,

@@ -58,7 +58,7 @@ const canRead = ({ user, grants }, row) =>
   !row.members_only ||
   can({ user, grants }, row.category_id, 'readRestricted') ||
   row.user_id === user?.id ||
-  !!user?.membership;
+  (!!user?.membership && row.required_plan_id === null);
 
 const isAuthor = (user, row) => user.id === row.user_id || user.role === 'admin';
 const titleOf = (value) => text(value, 'title', 2, 140);
@@ -80,7 +80,7 @@ function requireAction(ctx, topic, resource, permission) {
 
 // Never select restricted text into response rows for ineligible readers.
 // Visibility must also be applied inside the search predicate to avoid leaks.
-const visibleTopic = '(t.members_only=0 OR :admin=1 OR t.user_id=:viewer OR :member=1)';
+const visibleTopic = '(t.members_only=0 OR :admin=1 OR t.user_id=:viewer OR (:member=1 AND t.required_plan_id IS NULL))';
 function scope(grants, params, prefix) {
   const markers = grants.map(({ categoryId }, i) => {
     const name = prefix + i;
@@ -100,7 +100,7 @@ const topicColumns = (
   mine = false,
 ) => `${mine ? 't.review_status' : "CASE WHEN qt.id IS NULL THEN 'published' ELSE 'pending' END"} AS review_status,
   t.id, t.title, t.category_id, t.user_id, t.created_at, t.updated_at,
-  t.pinned, t.locked, t.members_only, u.name, u.role,
+  t.pinned, t.locked, t.members_only, t.required_plan_id, u.name, u.role,
   CASE WHEN ${visible} THEN t.body ELSE '' END AS body,
   (SELECT COUNT(*) FROM replies r WHERE r.topic_id=t.id AND ${publicReply}) AS replies,
   (SELECT COUNT(*) FROM likes l WHERE l.topic_id=t.id) AS likes,
@@ -118,12 +118,12 @@ const topicFrom = ' FROM topics t LEFT JOIN review_queue qt ON qt.topic_id=t.id'
 // predicate in both branches, before search, ordering and pagination.
 const myTopicsFrom =
   ` FROM (
-  SELECT a.id,a.category_id,a.user_id,a.title,a.body,a.pinned,a.locked,a.members_only,
+  SELECT a.id,a.category_id,a.user_id,a.title,a.body,a.pinned,a.locked,a.members_only,a.required_plan_id,
     a.created_at,a.updated_at,
     CASE WHEN q.id IS NULL THEN 'published' ELSE 'pending' END AS review_status
   FROM topics a LEFT JOIN review_queue q ON q.topic_id=a.id WHERE a.user_id=:viewer
   UNION ALL
-  SELECT post_id,category_id,user_id,title,'',0,0,0,created_at,reviewed_at,'rejected'
+  SELECT post_id,category_id,user_id,title,'',0,0,0,NULL,created_at,reviewed_at,'rejected'
   FROM review_rejections WHERE user_id=:viewer AND kind='topic'
 ) t` + topicAuthor;
 const visibility = (user) => ({
@@ -466,6 +466,7 @@ function topicRoute(ctx, id, action, method, input, query) {
   const updated =
     title !== row.title || body !== row.body || 'media' in input ? new Date().toISOString() : row.updated_at;
   const membersOnly = restricted('membersOnly', row.members_only);
+  if (row.required_plan_id != null && !membersOnly) deny();
   const matches = title !== row.title || body !== row.body ? matchesForReview(db, title, body) : [];
   savePost(ctx, 'topic_id', id, input.media, body, () => {
     db.prepare(

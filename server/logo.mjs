@@ -15,7 +15,10 @@ function dimensions(width, height) {
 
 // Validate the container, including chunk boundaries, CRCs and decompressed scanline lengths.
 // No external tools are invoked and no caller-supplied path is ever opened.
-function png(bytes) {
+// Profile images retain the rendering data, without location, author,
+// thumbnail and other optional metadata included by cameras and editors.
+function png(bytes, clean) {
+  const parts = clean ? [bytes.subarray(0, 8)] : null;
   check(bytes.subarray(0, 8).toString('hex') === '89504e470d0a1a0a');
   let width, height, bits, interlace, indexed, palette;
   const chunks = [];
@@ -27,6 +30,8 @@ function png(bytes) {
     const data = bytes.subarray(pos + 8, end - 4);
     check(crc32(bytes.subarray(pos + 4, end - 4)) === bytes.readUInt32BE(end - 4));
     if (pos === 8) check(type === 'IHDR');
+    if (clean && ['IHDR', 'PLTE', 'IDAT', 'IEND', 'tRNS', 'sRGB', 'gAMA', 'cHRM'].includes(type))
+      parts.push(bytes.subarray(pos, end));
     if (type === 'IHDR') {
       check(pos === 8 && len === 13);
       [width, height] = dimensions(data.readUInt32BE(0), data.readUInt32BE(4));
@@ -73,7 +78,7 @@ function png(bytes) {
         check(false);
       }
       check(pixels.length === expected && rows.every((offset) => pixels[offset] <= 4));
-      return;
+      return clean ? Buffer.concat(parts) : bytes;
     } else {
       check(/^[a-z][a-zA-Z]{3}$/.test(type) && !['acTL', 'fcTL', 'fdAT'].includes(type));
     }
@@ -82,18 +87,22 @@ function png(bytes) {
   check(false);
 }
 
-function jpeg(bytes) {
+function jpeg(bytes, clean) {
+  const parts = clean ? [bytes.subarray(0, 2)] : null;
   check(bytes.length >= 16 && bytes.readUInt16BE(0) === 0xffd8);
   let frame = false,
     scanned = false;
   let pos = 2;
   while (pos < bytes.length) {
+    const segment = pos;
     check(bytes[pos] === 0xff);
     while (bytes[pos] === 0xff) pos++;
     const marker = bytes[pos++];
     if (marker === 0xd9) {
       check(frame && scanned && pos === bytes.length);
-      return;
+      if (!clean) return bytes;
+      parts.push(bytes.subarray(segment, pos));
+      return Buffer.concat(parts);
     }
     check(pos + 2 <= bytes.length);
     const len = bytes.readUInt16BE(pos);
@@ -117,11 +126,14 @@ function jpeg(bytes) {
       check(pos > start);
       scanned = true;
     } else pos += len;
+    if (clean && !(marker >= 0xe0 && marker <= 0xef) && marker !== 0xfe)
+      parts.push(bytes.subarray(segment, pos));
   }
   check(false);
 }
 
-function webp(bytes) {
+function webp(bytes, clean) {
+  const parts = clean ? [bytes.subarray(0, 12)] : null;
   check(
     bytes.length >= 26 &&
       bytes.toString('latin1', 0, 4) === 'RIFF' &&
@@ -146,23 +158,34 @@ function webp(bytes) {
       check(!frame && len > 10 && !(data[0] & 1) && data.readUIntBE(3, 3) === 0x9d012a);
       frame = dimensions(data.readUInt16LE(6) & 0x3fff, data.readUInt16LE(8) & 0x3fff);
     } else check(canvas);
-    pos += 8 + len + (len % 2);
+    const end = pos + 8 + len + (len % 2);
+    if (clean && ['VP8X', 'VP8 ', 'VP8L', 'ALPH'].includes(type)) parts.push(bytes.subarray(pos, end));
+    pos = end;
   }
   check(pos === bytes.length && frame && (!canvas || (canvas[0] === frame[0] && canvas[1] === frame[1])));
+  if (!clean) return bytes;
+  const image = Buffer.concat(parts);
+  image.writeUInt32LE(image.length - 8, 4);
+  if (canvas) image[20] &= 0x10; // Keep only the alpha flag after stripping metadata.
+  return image;
 }
 
-export function uploadLogo(db, dataUrl) {
+export function parseImage(dataUrl, clean = false) {
   check(typeof dataUrl === 'string');
   const prefix = /^data:(image\/(?:png|jpeg|webp));base64,/.exec(dataUrl);
   check(prefix);
   const mime = prefix[1];
   const value = dataUrl.slice(prefix[0].length);
   const bytes = Buffer.from(value, 'base64');
-  if (bytes.length > maxBytes) fail(413, 'too_large', 'Logo exceeds 512 KiB.', 'dataUrl');
+  if (bytes.length > maxBytes) fail(413, 'too_large', 'Image exceeds 512 KiB.', 'dataUrl');
   check(bytes.length && bytes.toString('base64') === value);
   const validate = { 'image/png': png, 'image/jpeg': jpeg, 'image/webp': webp }[mime];
-  validate(bytes);
-  const digest = createHash('sha256').update(bytes).digest('hex');
+  const image = validate(bytes, clean);
+  return { digest: createHash('sha256').update(image).digest('hex'), mime, bytes: image };
+}
+
+export function uploadLogo(db, dataUrl) {
+  const { digest, mime, bytes } = parseImage(dataUrl);
   db.prepare('INSERT OR REPLACE INTO site_logo(id,digest,mime,content) VALUES(1,?,?,?)').run(
     digest,
     mime,
