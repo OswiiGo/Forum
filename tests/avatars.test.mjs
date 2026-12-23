@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crc32 } from 'node:zlib';
+import { seedAvatar } from '../src/avatarSeed.js';
 import { attachAvatars } from '../server/avatar.mjs';
 import { draft, fixture, member, newWriter, owner, sampleImage as png } from './http-fixture.mjs';
 
@@ -180,4 +181,15 @@ test('avatar enrichment uses one digest-only query for unique people, never for 
   assert.equal(result.topics[0].repostedBy.avatarUrl, undefined);
   attachAvatars(db, { categories: [entity()] });
   assert.equal(count, 1);
+});
+
+test('Open Peeps defaults are local, stable per account and independent of display names', () => {
+  const avatar = seedAvatar(2);
+  assert.match(avatar, /^data:image\/svg\+xml;/);
+  const svg = decodeURIComponent(avatar.slice(avatar.indexOf(',') + 1));
+  assert.match(svg, /<dc:title>Open Peeps<\/dc:title>/);
+  assert.match(svg, /creativecommons\.org\/publicdomain\/zero\/1\.0\//);
+  assert.doesNotMatch(svg, /(?:href|src)="https?:/i);
+  assert.notEqual(avatar, seedAvatar(3));
+  assert.equal(avatar, seedAvatar('2'));
 });

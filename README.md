@@ -20,7 +20,7 @@ The hosted demo opens as a guest. Use **Demo tools → Try user** to participate
 
 ### Use the downloadable Free Edition
 
-[Download the 0.8.0 ZIP](https://oswiigo.com/downloads/OsWiiGo-Forum-0.8.0.zip) and [SHA-256 checksum](https://oswiigo.com/downloads/OsWiiGo-Forum-0.8.0.zip.sha256). Extract the whole archive into a new directory. In the folder containing `package.json`, run `npm start` with Node.js 24 or later. The ZIP includes the built interface, server and database drivers. You can also use the Docker Compose instructions below.
+[Download the 0.8.1 ZIP](https://oswiigo.com/downloads/OsWiiGo-Forum-0.8.1.zip) and [SHA-256 checksum](https://oswiigo.com/downloads/OsWiiGo-Forum-0.8.1.zip.sha256). Extract the whole archive into a new directory. In the folder containing `package.json`, run `npm start` with Node.js 24 or later. The ZIP includes the built interface, server and database drivers. You can also use the Docker Compose instructions below.
 
 ### Build from source
 
@@ -60,7 +60,7 @@ The script builds production assets, bundles the server and its workers, verifie
 
 ### Upgrade without reinstalling
 
-The GitHub and full editions use **the same storage schema**. Version 0.8.0 can upgrade a GitHub 0.7.1 site in place, including existing memberships, media, moderator permissions, sessions and the original installation ID.
+The GitHub and full editions use **the same storage schema**. Version 0.8.1 can upgrade a GitHub 0.7.1 site in place, including existing memberships, media, moderator permissions, sessions and the original installation ID.
 
 1. After [purchasing Commercial](https://oswiigo.com/checkout.html), download the full package and the `.license` file from the payment confirmation page. With an existing valid license, you can [download the full package again](https://oswiigo.com/checkout.html#download). Downloading does not bind the license to a forum.
 2. Stop the old service and back up the data directory and database together. Extract the full package into a separate folder. Reuse the existing database and **the same absolute `DATA_DIR`**. With Compose, reuse the original project name and volume. Start only the new program. It applies the migration automatically. If the setup wizard appears, stop and verify the data mount.
@@ -72,7 +72,7 @@ The public repository includes the shared table definitions. The license activat
 
 ### Profile pictures
 
-Choose **Edit avatar** from the account menu to upload a PNG, JPEG or WebP image, adjust the crop and save. Restore the default at any time. The circular defaults use [Toon Head](https://www.dicebear.com/styles/toon-head/) by Johan Melin, adapted by DiceBear under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Each browser generates them locally from the account ID.
+Choose **Edit avatar** from the account menu to upload a PNG, JPEG or WebP image, adjust the crop and save. Restore the default at any time. The circular defaults use [Open Peeps](https://www.dicebear.com/styles/open-peeps/) artwork by Pablo Stanley, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) and adapted by DiceBear. Each browser generates them locally from the account ID.
 
 For public access, terminate HTTPS at a reverse proxy, set `PUBLIC_ORIGIN` to the exact site origin, and keep the API out of caches. Run one writer per database. Back up the entire data directory together with the matching database before upgrading. See [storage and recovery](docs/DATABASES.md) and the [configuration template](.env.example).
 

@@ -19,11 +19,15 @@
 .avatar-button:hover > span {
   background: var(--fg);
 }
+.console-operator .avatar-button {
+  padding: 3px;
+  margin: -3px;
+}
 .console-operator .avatar-button > span {
   width: 19px;
   height: 19px;
-  right: -3px;
-  bottom: -3px;
+  right: 0;
+  bottom: 0;
   border-color: #0c1935;
 }
 .console-operator .avatar-button:hover > span {
@@ -113,18 +117,4 @@ dialog.avatar-editor {
     flex-direction: column;
     gap: 4px;
   }
-}
-
-.avatar-credit {
-  display: block;
-  margin-top: 12px;
-  color: var(--muted);
-  text-align: center;
-  font-size: 12px;
-  line-height: 1.5;
-}
-.avatar-credit a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }

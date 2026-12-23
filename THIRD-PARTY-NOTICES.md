@@ -117,9 +117,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-## Toon Head default avatars
+## Open Peeps default avatars
 
-[ToonHead](https://www.figma.com/community/file/1589627891082866389) by [Johan Melin](https://www.johanmelin.com), adapted by [DiceBear](https://www.dicebear.com/styles/toon-head/), is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). OsWiiGo selects a seeded combination of these elements, adds a background color and displays the result in a circle. Generated locally, without an avatar service.
+[Open Peeps](https://www.openpeeps.com/) by Pablo Stanley, adapted by [DiceBear](https://www.dicebear.com/styles/open-peeps/). The artwork is available under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The generator code is licensed under MIT. OsWiiGo creates circular portraits locally in the browser.
 
 ## @dicebear/core 9.4.3
 
@@ -145,7 +145,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-## @dicebear/toon-head 9.4.3
+## @dicebear/open-peeps 9.4.3
 
 Licenses
 --------
@@ -153,16 +153,16 @@ Licenses
 # Design
 Applies to all design files in this package.
 
-Source: ToonHead (https://www.figma.com/community/file/1589627891082866389)
-Designer: Johan Melin (https://www.johanmelin.com)
-License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+Source: Open Peeps (https://www.openpeeps.com/)
+Designer: Pablo Stanley (https://twitter.com/pablostanley)
+License: CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)
 
 # Code
 Applies to all non-design files in this package.
 
 MIT License
 
-Copyright (c) 2026 Florian Körner
+Copyright (c) 2024 Florian Körner
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

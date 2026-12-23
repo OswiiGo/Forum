@@ -233,13 +233,6 @@ export function AvatarEditor() {
           </button>
         )}
       </div>
-      {!image && (reset || !user.avatarUrl) && (
-        <small className="avatar-credit">
-          <a href="https://www.dicebear.com/styles/toon-head/" target="_blank" rel="noopener noreferrer">Toon Head</a>
-          {t(' by Johan Melin, adapted by DiceBear', '，Johan Melin 原作，DiceBear 改编')} ·{' '}
-          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
-        </small>
-      )}
       <ErrorNote error={error} />
       <div className="actions">
         <button type="button" className="plain" disabled={busy} onClick={close}>
