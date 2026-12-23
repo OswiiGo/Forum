@@ -211,8 +211,13 @@ dialog.auth-dialog {
   .auth-dialog > .bar {
     gap: 6px;
   }
+  .auth-brand {
+    gap: 6px;
+  }
   .auth-brand > :first-child {
-    display: none;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
   }
 }
 @media (max-height: 720px) {

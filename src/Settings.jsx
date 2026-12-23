@@ -14,17 +14,17 @@ import {
   Pager,
   date,
 } from './ui';
-import { SiteIconEditor, saveIcon } from './SiteIconEditor';
+import { SiteIconEditor, saveBranding } from './SiteIconEditor';
 
 export function General() {
   const { t, state, setState } = useForum(),
-    [info, set] = useState(state.site),
+    [edits, setEdits] = useState({}),
     [draft, setDraft] = useState(),
     [reading, setReading] = useState(false),
     [saved, show] = useState(false),
     { run, busy, error } = useAction();
   function change(patch) {
-    set({ ...info, ...patch });
+    setEdits((previous) => ({ ...previous, ...patch }));
     show(false);
   }
   return (
@@ -32,18 +32,10 @@ export function General() {
       className="limited"
       onSubmit={(e) => {
         e.preventDefault();
+        if (reading) return;
         run(async () => {
-          const { name, description, language, registrationMode } = info;
-          const next = await api('settings', 'PATCH', {
-            name,
-            description,
-            language,
-            registrationMode,
-          });
-          setState(next);
-          const saved = await saveIcon(draft, next);
-          setState(saved);
-          set(saved.site);
+          await saveBranding(state, setState, edits, draft, t);
+          setEdits({});
           setDraft(undefined);
           show(true);
         });
@@ -60,7 +52,7 @@ export function General() {
         setReading={setReading}
         busy={busy}
       />
-      <SiteFields site={info} change={change} />
+      <SiteFields site={{ ...state.site, ...edits }} change={change} />
 
       <ErrorNote error={error} />
       <div className="actions">

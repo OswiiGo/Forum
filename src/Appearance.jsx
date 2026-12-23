@@ -1,13 +1,14 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, Maximize2, Minimize2, Monitor, Smartphone } from 'lucide-react';
-import { api, ErrorNote, ForumContext, themes, useAction, useForum } from './ui';
+import { SiteIconEditor, saveBranding } from './SiteIconEditor';
+import { ErrorNote, ForumContext, themes, useAction, useForum } from './ui';
 import { ForumShell } from './main';
 import './appearance.css';
 
 // A local document gives the real forum its own media queries and theme root.
 // The portal uses this tab's existing API context. No second app, session or login.
-function ForumPreview({ theme, mobile, expand }) {
+function ForumPreview({ theme, logoUrl, mobile, expand }) {
   const context = useForum();
   const { state, lang, t } = context;
   const frame = useRef(null);
@@ -54,7 +55,7 @@ function ForumPreview({ theme, mobile, expand }) {
     search: '',
     invitation: null,
     modal: '',
-    state: { ...state, site: { ...state.site, theme } },
+    state: { ...state, site: { ...state.site, theme, logoUrl } },
   };
   return (
     <div className="appearance-canvas">
@@ -77,7 +78,7 @@ function ForumPreview({ theme, mobile, expand }) {
   );
 }
 
-function Preview({ theme, change, busy }) {
+function Preview({ theme, logoUrl, change, busy }) {
   const { t } = useForum();
   const [mobile, setMobile] = useState(() => window.matchMedia('(max-width: 620px)').matches);
   const [expanded, expand] = useState(false);
@@ -146,7 +147,7 @@ function Preview({ theme, change, busy }) {
   const body = (
     <>
       {tools}
-      <ForumPreview theme={theme} mobile={mobile} expand={expand} />
+      <ForumPreview theme={theme} logoUrl={logoUrl} mobile={mobile} expand={expand} />
     </>
   );
   return (
@@ -167,9 +168,16 @@ export function Appearance() {
   const { busy, run, error, setError } = useAction();
   const [draft, setDraft] = useState(null);
   const [saved, setSaved] = useState(false);
+  const [logo, setLogo] = useState();
+  const [reading, setReading] = useState(false);
   const current = state.site.theme;
   const theme = draft ?? current;
-  const dirty = current !== theme;
+  const dirty = current !== theme || logo !== undefined;
+  function editLogo(value) {
+    setError('');
+    setSaved(false);
+    setLogo(value);
+  }
   function change(id) {
     setError('');
     setSaved(false);
@@ -177,8 +185,8 @@ export function Appearance() {
   }
   function save() {
     run(async () => {
-      const next = await api('settings', 'PATCH', { theme });
-      setState(next);
+      await saveBranding(state, setState, { theme }, logo, t);
+      setLogo(undefined);
       setDraft(null);
       setSaved(true);
     });
@@ -195,22 +203,40 @@ export function Appearance() {
               </>
             )}
           </span>
-          <button type="button" className="outline" disabled={!dirty || busy} onClick={() => change(current)}>
+          <button
+            type="button"
+            className="outline"
+            disabled={!dirty || busy || reading}
+            onClick={() => {
+              change(current);
+              editLogo(undefined);
+            }}
+          >
             {t('Discard', '撤销')}
           </button>
-          <button type="button" className="primary" disabled={!dirty || busy} onClick={save}>
+          <button type="button" className="primary" disabled={!dirty || busy || reading} onClick={save}>
             {busy ? t('Saving…', '保存中…') : t('Save changes', '保存更改')}
           </button>
         </div>
       </div>
       <ErrorNote error={error} />
       <div className="appearance-grid">
-        <section className="appearance-picker" aria-labelledby="theme-title">
+        <div className="appearance-picker">
+          <SiteIconEditor
+            key={logo === undefined ? 'current' : 'draft'}
+            current={state.site.logoUrl}
+            draft={logo}
+            change={editLogo}
+            reading={reading}
+            setReading={setReading}
+            busy={busy}
+            compact
+          />
           <div className="appearance-about">
             <h2 id="theme-title">{t('Theme', '主题')}</h2>
             <p>{t('Choose a color theme for your community.', '选择主题，预览满意后保存即可生效。')}</p>
           </div>
-          <div className="appearance-list">
+          <div className="appearance-list" role="group" aria-labelledby="theme-title">
             {themes.map(([id, en, zh]) => (
               <button
                 type="button"
@@ -233,8 +259,13 @@ export function Appearance() {
               </button>
             ))}
           </div>
-        </section>
-        <Preview theme={theme} change={change} busy={busy} />
+        </div>
+        <Preview
+          theme={theme}
+          logoUrl={logo === undefined ? state.site.logoUrl : logo}
+          change={change}
+          busy={busy}
+        />
       </div>
     </div>
   );

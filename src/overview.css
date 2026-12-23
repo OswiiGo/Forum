@@ -306,12 +306,15 @@
 .overview-categories .dot {
   vertical-align: middle;
 }
-@container (max-width:600px) {
+@container (max-width:820px) {
   .overview-chart[data-range='14'] .chart-column:nth-child(odd) small {
     display: none;
   }
 }
 @container (max-width:385px) {
+  .overview-chart[data-range='7'] .chart-column:last-child small {
+    right: 0;
+  }
   .overview-chart[data-range='14'] .chart-column:not(:nth-child(4n + 2)) small {
     display: none;
   }

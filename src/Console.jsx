@@ -201,31 +201,33 @@ function Gate() {
   } = useForum();
   return (
     <div className="console-gate" data-theme="ocean">
-      <div className="console-gate-body">
-        <div className="bar">
-          <span className="line">
-            <SiteIcon src={site.logoUrl || '/favicon.svg'} size={28} />
-            {site.name}
-          </span>
+      <main className="console-gate-body" aria-labelledby="gate-title">
+        <div className="gate-header">
+          <div className="gate-brand" title={site.name}>
+            <SiteIcon src={site.logoUrl || '/favicon.svg'} size={30} />
+            <span>{site.name}</span>
+          </div>
           <Language />
         </div>
-        <ShieldCheck size={36} aria-hidden />
-        <h1>{t('Administration', '管理后台')}</h1>
+        <h1 className="gate-title" id="gate-title">
+          <ShieldCheck aria-hidden strokeWidth={2.1} />
+          {t('Administration', '管理后台')}
+        </h1>
         <p>
           {user
             ? t('This account does not have administrator access.', '当前账号没有管理员权限。')
-            : t('Sign in with an administrator account to continue.', '请使用管理员账号登录。')}
+            : t('Sign in with your administrator account.', '请使用管理员账号登录。')}
         </p>
         {!user && (
           <button className="primary" onClick={login}>
             {t('Sign in', '登录')}
           </button>
         )}
-        <a className="link" href="/#/">
-          <ArrowLeft size={17} />
+        <a className={user ? 'primary' : 'link'} href="/#/">
+          <ArrowLeft size={17} aria-hidden />
           {t('Back to forum', '返回论坛')}
         </a>
-      </div>
+      </main>
       {!user && ['login', 'register'].includes(modal) && <Auth key={modal} mode={modal} />}
     </div>
   );

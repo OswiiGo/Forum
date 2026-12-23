@@ -298,3 +298,52 @@ dialog.appearance-full {
     font-size: 12px;
   }
 }
+
+.appearance-picker .logo-editor {
+  align-items: center;
+  margin: 0;
+  gap: 8px 12px;
+  padding: 15px clamp(12px, 1.4cqw, 18px);
+  border-bottom: 1px solid #dfe5ef;
+}
+.appearance-picker .logo-preview {
+  width: 54px;
+  height: 54px;
+}
+.appearance-picker .logo-preview > * {
+  width: 38px;
+  height: 38px;
+}
+.appearance-picker .logo-fields > strong {
+  font-size: 16px;
+}
+.appearance-picker .logo-actions {
+  margin: 2px 0 0;
+  gap: 3px 14px;
+}
+.appearance-picker .logo-actions button {
+  padding: 0;
+  min-height: 30px;
+  border: none;
+  background: transparent;
+  color: var(--primary);
+}
+.appearance-picker .logo-actions button:hover {
+  text-decoration: underline;
+}
+.appearance-picker .logo-actions .plain {
+  color: var(--muted);
+}
+.appearance-picker .logo-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 12px;
+}
+@container (min-width: 480px) and (max-width: 820px) {
+  .appearance-picker .logo-editor {
+    grid-template-columns: auto minmax(0, 1fr) minmax(130px, auto);
+  }
+  .appearance-picker .logo-hint {
+    grid-column: 3;
+  }
+}
