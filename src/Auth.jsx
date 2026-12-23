@@ -273,8 +273,10 @@ export function Auth({ mode }) {
       close={() => setModal('')}
       initialFocus="input:not([disabled])"
     >
-      {closed && <UserRoundX aria-hidden className="auth-closed" size={34} />}
-      <h2>{title}</h2>
+      <h2 className={closed ? 'auth-closed' : undefined}>
+        {closed && <UserRoundX aria-hidden size="1.1em" />}
+        {title}
+      </h2>
       {closed ? (
         <>
           <p className="auth-copy">{t('Existing members can still sign in.', '现有用户仍可登录。')}</p>

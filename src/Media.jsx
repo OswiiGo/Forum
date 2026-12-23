@@ -266,14 +266,22 @@ export function MediaPicker({ picker, busy }) {
         </small>
         <details>
           <summary>{t('Formats and limits', '格式与大小限制')}</summary>
-          <div>
-            <span>{t('Images', '图片')} · JPEG, PNG, GIF, WebP · 8 MiB</span>
-            <span>{t('Video', '视频')} · MP4 (H.264), WebM · 48 MiB</span>
-            <span>{t('Audio', '音频')} · MP3, WAV, OGG, M4A · 24 MiB</span>
+          <div className="media-limits">
+            <dl>
+              <dt>{t('Images', '图片')}</dt>
+              <dd>JPEG, PNG, GIF, WebP</dd>
+              <dd>8 MiB</dd>
+              <dt>{t('Video', '视频')}</dt>
+              <dd>MP4 (H.264), WebM</dd>
+              <dd>48 MiB</dd>
+              <dt>{t('Audio', '音频')}</dt>
+              <dd>MP3, WAV, OGG, M4A</dd>
+              <dd>24 MiB</dd>
+            </dl>
             <span>
               {t(
-                `Up to 6 files, ${maxTotal} MiB total. You can also paste into the message.`,
-                `最多 6 个文件，合计不超过 ${maxTotal} MiB。也可直接在正文中粘贴。`,
+                `Up to 6 files, ${maxTotal}\u00a0MiB total. You can also paste into the message.`,
+                `最多 6 个文件，合计不超过 ${maxTotal}\u00a0MiB。也可直接在正文中粘贴。`,
               )}
             </span>
           </div>

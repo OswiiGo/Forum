@@ -1,6 +1,7 @@
 dialog.auth-dialog {
   --auth-pad: clamp(18px, 5vw, 32px);
-  width: min(462px, calc(100% - 24px));
+  width: 462px;
+  max-width: calc(100% - 24px);
   max-height: calc(100dvh - 28px);
   padding: 0 var(--auth-pad) 22px;
   border: 1px solid var(--border);
@@ -38,11 +39,8 @@ dialog.auth-dialog {
   text-overflow: ellipsis;
 }
 .auth-brand svg,
-.auth-closed {
+.auth-closed svg {
   color: var(--primary);
-}
-.auth-closed {
-  margin-bottom: 12px;
 }
 .auth-dialog .language {
   gap: 6px;
@@ -55,6 +53,12 @@ dialog.auth-dialog {
 }
 .auth-dialog h2 {
   font-size: clamp(23px, 5.5vw, 27px);
+}
+.auth-dialog .auth-closed {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: clamp(19px, 6vw, 27px);
 }
 .auth-copy {
   font-size: 15px;

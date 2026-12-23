@@ -91,7 +91,7 @@ export function Invitations() {
   const { data, reload, error: loadError } = useLoad(page === 1 ? 'invites' : 'invites?page=' + page);
   const { busy, run, error } = useAction();
   const [created, setCreated] = useState(null);
-  const [notice, setNotice] = useState('');
+  const [revoked, setRevoked] = useState(false);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const tick = setInterval(() => setNow(Date.now()), 30_000);
@@ -100,7 +100,7 @@ export function Invitations() {
   function create(e) {
     e.preventDefault();
     const expiresInDays = Number(e.currentTarget.elements.expiresInDays.value);
-    setNotice('');
+    setRevoked(false);
     run(async () => {
       setCreated(await api('invites', 'POST', { expiresInDays }));
       setPage(1);
@@ -119,7 +119,7 @@ export function Invitations() {
       return;
     run(async () => {
       await api('invites/' + id, 'DELETE');
-      setNotice(t('Invitation revoked.', '邀请已撤销。'));
+      setRevoked(true);
       reload();
     });
   }
@@ -156,7 +156,7 @@ export function Invitations() {
         </button>
       </form>
       <ErrorNote error={error} />
-      {notice && !error && <small role="status">{notice}</small>}
+      {revoked && !error && <small role="status">{t('Invitation revoked.', '邀请已撤销。')}</small>}
       <div className="bar invite-history">
         <h3>{t('Recent invitations', '最近的邀请')}</h3>
         <button
@@ -190,17 +190,20 @@ export function Invitations() {
           }[status];
           return (
             <div className="row invite-row" key={invite.id}>
-              <div>
-                <div className="line">
-                  <b>#{invite.id}</b>
-                  <span className={'badge invite-status ' + status}>{t(...statusText[status])}</span>
-                </div>
-                <small>
-                  {t('Created ', '创建 ')}
-                  {date(invite.createdAt, lang, true)} · {action}
-                  {date(actionDate, lang, true)}
-                </small>
+              <div className="line">
+                <b>#{invite.id}</b>
+                <span className={'badge invite-status ' + status}>{t(...statusText[status])}</span>
               </div>
+              <small className="invite-times">
+                <time dateTime={invite.createdAt}>
+                  {t('Created ', '创建 ')}
+                  {date(invite.createdAt, lang, true)}
+                </time>
+                <time dateTime={actionDate}>
+                  {action}
+                  {date(actionDate, lang, true)}
+                </time>
+              </small>
               {status === 'active' && (
                 <button
                   type="button"

@@ -1,4 +1,5 @@
 .media-picker {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
@@ -25,7 +26,7 @@
   font-variant-numeric: tabular-nums;
 }
 .media-tools details {
-  margin-inline-start: auto;
+  margin: 0 0 0 auto;
   font-size: 13px;
 }
 .media-tools summary {
@@ -38,12 +39,56 @@
 .media-tools details[open] {
   flex-basis: 100%;
 }
-.media-tools details div {
-  display: grid;
-  gap: 3px;
+@container (max-width: 330px) {
+  .media-tools details {
+    flex-basis: 100%;
+    margin-inline-start: 0;
+  }
+  .media-tools > small {
+    margin-inline-start: auto;
+  }
+}
+.media-limits {
   background: var(--soft);
   border-radius: var(--radius);
   padding: 10px 12px;
+}
+.media-limits dl {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 5px 12px;
+  margin: 0 0 8px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+}
+.media-limits dt {
+  color: var(--fg);
+  font-weight: 600;
+}
+.media-limits dd {
+  margin: 0;
+}
+.media-limits dd + dd {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+@container (max-width: 355px) {
+  .media-limits dl {
+    grid-template-columns: 1fr auto;
+    row-gap: 0;
+    grid-auto-flow: dense;
+  }
+  .media-limits dt:not(:first-child) {
+    margin-top: 6px;
+  }
+  .media-limits dt + dd {
+    grid-column: 1 / -1;
+  }
+  .media-limits dd + dd {
+    grid-column: 2;
+    align-self: end;
+  }
 }
 .media-picker ol {
   margin: 0;
@@ -87,6 +132,30 @@
   flex-basis: 100%;
   min-width: 0;
   height: 38px;
+}
+@container (max-width: 360px) {
+  .media-preview:has(button + button) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) repeat(3, auto);
+    row-gap: 0;
+    padding-block: 9px 4px;
+  }
+  .media-preview :is(img, video) {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+  .media-preview:has(button + button) .media-name {
+    display: contents;
+  }
+  .media-preview:has(button + button) .media-name span {
+    grid-column: 2 / -1;
+  }
+  .media-preview:has(button + button) .media-name small {
+    grid-column: 2;
+  }
+  .media-preview audio {
+    grid-column: 1 / -1;
+    margin-bottom: 6px;
+  }
 }
 .media-list {
   margin: 20px 0;

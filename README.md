@@ -20,7 +20,7 @@ The hosted demo opens as a guest. Use **Demo tools → Try user** to participate
 
 ### Use the downloadable Free Edition
 
-[Download the 0.8.2 ZIP](https://oswiigo.com/downloads/OsWiiGo-Forum-0.8.2.zip) and [SHA-256 checksum](https://oswiigo.com/downloads/OsWiiGo-Forum-0.8.2.zip.sha256). Extract the whole archive into a new directory. In the folder containing `package.json`, run `npm start` with Node.js 24 or later. The ZIP includes the built interface, server and database drivers. You can also use the Docker Compose instructions below.
+[Download the 0.8.3 ZIP](https://oswiigo.com/downloads/OsWiiGo-Forum-0.8.3.zip) and [SHA-256 checksum](https://oswiigo.com/downloads/OsWiiGo-Forum-0.8.3.zip.sha256). Extract the whole archive into a new directory. In the folder containing `package.json`, run `npm start` with Node.js 24 or later. The ZIP includes the built interface, server and database drivers. You can also use the Docker Compose instructions below.
 
 ### Build from source
 
@@ -60,7 +60,7 @@ The script builds production assets, bundles the server and its workers, verifie
 
 ### Upgrade without reinstalling
 
-The GitHub and full editions use **the same storage schema**. Version 0.8.2 can upgrade a GitHub 0.7.1 site in place, including existing memberships, media, moderator permissions, sessions and the original installation ID.
+The GitHub and full editions use **the same storage schema**. Version 0.8.3 can upgrade a GitHub 0.7.1 site in place, including existing memberships, media, moderator permissions, sessions and the original installation ID.
 
 1. After [purchasing Commercial](https://oswiigo.com/checkout.html), download the full package and the `.license` file from the payment confirmation page. With an existing valid license, you can [download the full package again](https://oswiigo.com/checkout.html#download). Downloading does not bind the license to a forum.
 2. Stop the old service and back up the data directory and database together. Extract the full package into a separate folder. Reuse the existing database and **the same absolute `DATA_DIR`**. With Compose, reuse the original project name and volume. Start only the new program. It applies the migration automatically. If the setup wizard appears, stop and verify the data mount.

@@ -91,7 +91,7 @@ export function Categories() {
         </button>
       </div>
       {state.categories.map((c) => (
-        <div key={c.id} className="row">
+        <div key={c.id} className="row console-entry">
           <div>
             <strong className="line">
               <Dot color={c.color} />
@@ -215,9 +215,14 @@ export function Users() {
         <Loading error={error} />
       ) : (
         <>
-          {!data.users.length && <p>{t('No users found.', '未找到用户。')}</p>}
+          {!data.users.length && (
+            <p className="console-empty" role="status">
+              <Search size={30} aria-hidden />
+              {t('No users found.', '未找到用户。')}
+            </p>
+          )}
           {data.users.map((u) => (
-            <div className="row" key={u.id}>
+            <div className="row console-entry" key={u.id}>
               <div>
                 <Member person={u} />
                 <small>{u.email}</small>

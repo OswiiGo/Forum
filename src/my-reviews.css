@@ -13,6 +13,10 @@
   border-bottom: 1px solid var(--border);
 }
 .my-topic-row h3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   margin: 6px 0 8px;
   line-height: 1.4;
 }

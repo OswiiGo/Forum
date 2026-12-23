@@ -66,7 +66,7 @@ export function Topics() {
     {
       mine: t('My topics', '我的主题'),
       saved: t('Saved', '我的收藏'),
-      search: t('Results for ', '搜索结果 · ') + search,
+      search: t('Search results', '搜索结果'),
     }[path] ||
     t('All discussions', '全部讨论');
   const [sort, setSort] = useState(privateList ? path : 'latest'),
@@ -85,32 +85,36 @@ export function Topics() {
   }, [mine, data, page]);
   return (
     <>
-      <div className="bar">
-        <h1>{title}</h1>
-        {!privateList && (
-          <select
-            className="sort"
-            aria-label={t('Sort by', '排序')}
-            value={sort}
-            onChange={(e) => {
-              setPage(1);
-              setSort(e.target.value);
-            }}
-          >
-            <option value="latest">{t('Latest', '最新动态')}</option>
-            <option value="newest">{t('Newest', '最新发布')}</option>
-            <option value="popular">{t('Popular', '热门讨论')}</option>
-            <option value="unanswered">{t('Unanswered', '暂无回复')}</option>
-          </select>
-        )}
+      <div className="bar topic-heading">
+        <div>
+          <h1>{title}</h1>
+          {category?.description && <p>{category.description}</p>}
+        </div>
+        <div className="topic-actions">
+          {!privateList && (
+            <select
+              className="sort"
+              aria-label={t('Sort by', '排序')}
+              value={sort}
+              onChange={(e) => {
+                setPage(1);
+                setSort(e.target.value);
+              }}
+            >
+              <option value="latest">{t('Latest', '最新动态')}</option>
+              <option value="newest">{t('Newest', '最新发布')}</option>
+              <option value="popular">{t('Popular', '热门讨论')}</option>
+              <option value="unanswered">{t('Unanswered', '暂无回复')}</option>
+            </select>
+          )}
+          {user?.role !== 'admin' && (
+            <button onClick={newTopic} className="primary mobile-new">
+              <PenLine size={17} />
+              {t('New topic', '发布主题')}
+            </button>
+          )}
+        </div>
       </div>
-      {category?.description && <p>{category.description}</p>}
-      {user?.role !== 'admin' && (
-        <button onClick={newTopic} className="primary mobile-new">
-          <PenLine size={17} />
-          {t('New topic', '发布主题')}
-        </button>
-      )}
       {mine && user && (
         <nav className="tabs my-review-tabs" aria-label={title}>
           <a href="#/mine" className={!reviews ? 'active' : ''} aria-current={!reviews ? 'page' : undefined}>
