@@ -1,0 +1,230 @@
+.setup-wizard.welcome {
+  grid-template-columns: minmax(0, 1fr);
+}
+.setup-wizard .setup {
+  width: min(648px, 100%);
+}
+.setup-wizard .steps {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  color: var(--muted);
+  gap: 4px;
+  padding: 0 0 23px;
+  border-bottom: 1px solid var(--border);
+  margin: 26px 0 22px;
+}
+.setup-wizard .setup h1 {
+  font-size: clamp(22px, 3.2vw, 27px);
+  margin: 0 0 18px;
+  outline: none;
+}
+.setup-wizard .setup h2 {
+  font-size: 18px;
+}
+.setup-wizard .setup .note,
+.setup-wizard .setup .error {
+  margin: 0;
+  font-size: 14px;
+}
+.setup-wizard .setup .actions {
+  margin-top: 1px;
+}
+.database-step {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.database-step legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.database-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.database-options label {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 15px 12px;
+  min-height: 66px;
+  cursor: pointer;
+}
+.database-options label:hover {
+  border-color: var(--primary);
+}
+.database-options label:has(:checked) {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+  background: color-mix(in srgb, var(--tint) 62%, var(--bg));
+}
+.database-options input {
+  order: 1;
+  margin: 0 0 0 auto;
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  padding: 0;
+  flex: none;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+.database-options input:focus {
+  box-shadow: none;
+}
+.database-options label:has(:focus-visible) {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+.database-options svg,
+.database-fixed svg {
+  color: var(--muted);
+}
+.database-options label:has(:checked) svg {
+  color: var(--primary);
+}
+.database-fixed,
+.setup-tested {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 15px;
+  border: 1px solid var(--border);
+  background: var(--soft);
+  border-radius: var(--radius);
+}
+.setup-tested {
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 13px;
+  gap: 8px;
+}
+.connection-fields,
+.connection-server {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px 16px;
+}
+.connection-server {
+  grid-template-columns: minmax(0, 1fr) minmax(90px, 25%);
+}
+.connection-fields {
+  margin-top: 4px;
+}
+.connection-fields > :is(.connection-server, small) {
+  grid-column: 1/-1;
+}
+.connection-fields small {
+  margin-top: -6px;
+  font-size: 13px;
+}
+.connection-fields label {
+  gap: 5px;
+}
+.connection-fields select {
+  font-size: 15px;
+}
+.connection-fields select:disabled {
+  opacity: 1;
+  color: var(--muted);
+  background-color: var(--soft);
+  cursor: default;
+}
+.setup-token {
+  margin-top: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+@media (max-width: 600px) {
+  .setup-wizard .setup {
+    padding: 20px 16px;
+  }
+  .setup-wizard .steps {
+    margin: 20px 0 16px;
+    padding-bottom: 17px;
+    font-size: 12px;
+  }
+  .setup-wizard .steps li {
+    font-size: 12px;
+  }
+  .database-options label {
+    font-size: 14px;
+    padding: 12px 8px;
+    gap: 6px;
+  }
+  .database-options svg {
+    display: none;
+  }
+  .connection-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .setup-wizard .setup .actions {
+    display: flex;
+    gap: 8px;
+  }
+  .setup-wizard .actions .primary {
+    padding-inline: 12px;
+    flex: 1;
+  }
+}
+@media (max-width: 460px) {
+  .database-options {
+    gap: 7px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .database-options label {
+    min-height: 46px;
+    padding: 10px 13px;
+    gap: 10px;
+  }
+  .database-options svg {
+    display: block;
+  }
+  .setup-wizard .setup .brand {
+    font-size: 16px;
+    gap: 5px;
+  }
+  .setup-wizard .setup .brand svg {
+    width: 26px;
+  }
+  .setup-wizard .setup .language {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .setup-wizard .steps {
+    display: flex;
+    gap: 8px;
+  }
+  .setup-wizard .steps li:not([aria-current]) {
+    font-size: 0;
+    gap: 0;
+    color: transparent;
+  }
+  .setup-wizard .steps li[aria-current] {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 14px;
+    margin-inline-end: auto;
+  }
+  .setup-wizard .steps li span {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .setup-wizard .steps li.current span {
+    color: var(--buttonFg);
+  }
+}

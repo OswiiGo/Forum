@@ -1,0 +1,265 @@
+.moderation {
+  container-type: inline-size;
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 14px;
+}
+.moderation .mod-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(148px, 22%) minmax(142px, 19%);
+  gap: 12px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.mod-search {
+  position: relative;
+  color: var(--muted);
+}
+.mod-search svg {
+  position: absolute;
+  left: 13px;
+  top: calc(50% - 8.5px);
+  pointer-events: none;
+}
+.mod-filters :is(input, select) {
+  height: 42px;
+  min-height: 42px;
+  padding-block: 6px;
+  font-size: 14px;
+  border-radius: 8px;
+  text-overflow: ellipsis;
+}
+.mod-filters input {
+  padding-left: 39px;
+  background: var(--soft);
+}
+.mod-message {
+  padding: 56px 20px;
+  text-align: center;
+}
+.mod-message p {
+  margin: 0;
+}
+.mod-message button {
+  margin-top: 14px;
+}
+.moderation table {
+  text-align: left;
+  width: 100%;
+  border-spacing: 0;
+  table-layout: fixed;
+  color: var(--muted);
+}
+.moderation tr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 17% 78px 108px 178px;
+  padding-inline: 20px;
+  align-items: center;
+  gap: 12px;
+}
+.moderation :is(th, td) {
+  min-width: 0;
+  padding: 0;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.moderation thead tr {
+  min-height: 44px;
+  background: var(--soft);
+}
+.moderation thead th {
+  font-size: 13px;
+  font-weight: 600;
+}
+.moderation thead th:last-child {
+  text-align: center;
+}
+.moderation tbody tr {
+  padding-block: 16px;
+  border-top: 1px solid var(--border);
+}
+.moderation tbody tr:hover {
+  background: var(--soft);
+}
+.moderation tbody tr:last-child {
+  border-radius: 0 0 12px 12px;
+}
+.mod-topic {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mod-topic > div {
+  min-width: 0;
+}
+.mod-topic .avatar {
+  width: 38px;
+  height: 38px;
+  font-size: 14px;
+}
+.mod-topic a {
+  display: block;
+  color: var(--fg);
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+.mod-topic a:is(:focus-visible, :hover) {
+  color: var(--primary);
+}
+.mod-topic small {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 3px;
+  font-size: 13px;
+  column-gap: 10px;
+}
+.mod-access,
+.mod-count,
+.mod-category {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.mod-category {
+  color: var(--fg);
+  font-weight: 500;
+}
+.mod-access {
+  color: var(--primary);
+  gap: 4px;
+  font-weight: 600;
+}
+.mod-read-only,
+.mod-view {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+.mod-actions {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+.mod-actions .icon {
+  border-radius: 7px;
+  flex-shrink: 1;
+  min-width: 30px;
+}
+.mod-actions .icon[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--primary);
+}
+.mod-actions .icon[aria-pressed='true']:hover {
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.mod-actions .mod-remove:hover {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 8%, var(--bg));
+}
+.mod-confirm strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.mod-confirm .actions .primary {
+  color: white;
+  background: #b32a3b;
+}
+.mod-confirm .actions .primary:hover {
+  background: #912030;
+}
+@container (max-width: 805px) {
+  .moderation table,
+  .moderation tbody {
+    display: block;
+  }
+  .moderation thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .moderation tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto 178px;
+    grid-template-areas:
+      'topic topic topic actions'
+      'category replies activity actions';
+    gap: 8px 16px;
+  }
+  .moderation tbody tr:first-child {
+    border-top: none;
+  }
+  .moderation tbody th {
+    grid-area: topic;
+  }
+  .moderation td:nth-child(2) {
+    grid-area: category;
+    padding-left: 50px;
+  }
+  .moderation td:nth-child(3) {
+    grid-area: replies;
+  }
+  .moderation td:nth-child(4) {
+    grid-area: activity;
+  }
+  .moderation td:nth-child(5) {
+    grid-area: actions;
+  }
+}
+@container (max-width: 610px) {
+  .moderation .mod-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    padding: 14px;
+  }
+  .mod-search {
+    grid-column: 1/-1;
+  }
+  .mod-filters input {
+    font-size: 16px;
+  }
+  .mod-filters select {
+    padding-left: 7px;
+  }
+  .moderation tr {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'topic topic topic'
+      'category replies activity'
+      'actions actions actions';
+    padding-inline: 14px;
+    gap: 12px;
+  }
+  .moderation tbody tr {
+    padding-bottom: 10px;
+  }
+  .moderation td:nth-child(2) {
+    padding-left: 0;
+  }
+  .mod-actions .icon {
+    flex: 1 1 44px;
+    max-width: 90px;
+    min-height: 40px;
+  }
+  .mod-topic {
+    align-items: flex-start;
+  }
+  .moderation .pager {
+    gap: 6px;
+  }
+  .moderation .pager button {
+    font-size: 13px;
+    padding-inline: 8px;
+  }
+}
+@container (max-width: 326px) {
+  .moderation .mod-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

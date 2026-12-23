@@ -1,0 +1,30 @@
+services:
+  forum:
+    build:
+      context: .
+      target: "${FORUM_BUILD_TARGET:-runtime}"
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    ports:
+      - "127.0.0.1:${FORUM_PORT:-4180}:4180"
+    volumes:
+      - forum-data:/app/data
+    environment:
+      FORUM_READ_WORKERS: "${FORUM_READ_WORKERS:-}"
+      FORUM_DB: "${FORUM_DB:-sqlite}"
+      DATABASE_URL: "${DATABASE_URL:-}"
+      DB_SSL: "${DB_SSL:-verify-full}"
+      DB_SSL_CA_FILE: "${DB_SSL_CA_FILE:-}"
+      DB_MYSQL_PUBLIC_KEY_FILE: "${DB_MYSQL_PUBLIC_KEY_FILE:-}"
+      TRUST_PROXY_IP: "${TRUST_PROXY_IP:-}"
+      PUBLIC_ORIGIN: "${PUBLIC_ORIGIN:-}"
+      SETUP_TOKEN: "${SETUP_TOKEN:-}"
+
+volumes:
+  forum-data:

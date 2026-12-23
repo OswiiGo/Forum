@@ -1,0 +1,110 @@
+.my-review-tabs.tabs {
+  margin-bottom: 0;
+}
+.my-review-tabs + .topics {
+  margin-top: 0;
+}
+.my-topic-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding-block: var(--row);
+  border-bottom: 1px solid var(--border);
+}
+.my-topic-row h3 {
+  margin: 6px 0 8px;
+  line-height: 1.4;
+}
+.my-topic-row small {
+  margin-top: 7px;
+}
+.my-review-head,
+.my-review-badge {
+  display: flex;
+  align-items: center;
+}
+.my-review-head {
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 13px;
+}
+.my-review-badge {
+  width: fit-content;
+  padding: 3px 8px;
+  border-radius: min(var(--radius), 7px);
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.45;
+  color: var(--muted);
+  background: var(--soft);
+}
+.my-review-badge[data-status='pending'] {
+  color: var(--primary);
+  background: var(--tint);
+}
+.my-review-badge[data-status='rejected'],
+.my-review-remove.icon:hover {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 9%, var(--bg));
+}
+.my-review-remove.icon {
+  margin-left: auto;
+  width: 40px;
+  min-height: 40px;
+}
+.my-review-confirm.primary {
+  background: var(--danger);
+}
+.my-review-confirm.primary:hover {
+  background: color-mix(in srgb, var(--danger) 93%, var(--fg));
+}
+.my-review-note.note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 20px 0;
+}
+.my-review-note > span:last-child {
+  flex: 1 1 240px;
+}
+.my-review-note .my-review-badge svg {
+  margin: 0;
+}
+.my-reply-reviews {
+  margin-top: 20px;
+}
+.my-reply-reviews h3 {
+  margin: 4px 0;
+}
+.my-reply-entry {
+  padding: 14px 0 20px;
+  border-bottom: 1px solid var(--border);
+}
+.my-reply-entry .body {
+  margin: 8px 0 0;
+  font-size: 16px;
+}
+.my-reply-entry .media-list {
+  margin-bottom: 0;
+}
+@media (max-width: 420px) {
+  .my-topic-row {
+    gap: 6px;
+  }
+  .my-topic-row .my-review-visibility {
+    flex-basis: 100%;
+  }
+  .my-topic-row .meta .my-review-visibility::before {
+    display: none;
+  }
+  .my-reply-entry .my-review-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .my-reply-entry .my-review-remove {
+    grid-area: 1/2/3/3;
+  }
+}

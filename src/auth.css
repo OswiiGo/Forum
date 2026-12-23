@@ -1,0 +1,230 @@
+dialog.auth-dialog {
+  --auth-pad: clamp(18px, 5vw, 32px);
+  width: min(462px, calc(100% - 24px));
+  max-height: calc(100dvh - 28px);
+  padding: 0 var(--auth-pad) 22px;
+  border: 1px solid var(--border);
+  border-radius: calc(6px + var(--radius));
+  box-shadow: 0 26px 96px #07133138;
+  overscroll-behavior: contain;
+}
+.auth-dialog::backdrop {
+  background: #05143169;
+  backdrop-filter: blur(5px);
+}
+.auth-dialog > .bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex-wrap: nowrap;
+  margin: 0 calc(-1 * var(--auth-pad)) 23px;
+  gap: 9px;
+  padding: 12px calc(var(--auth-pad) - 6px) 12px var(--auth-pad);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+.auth-brand {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-width: 0;
+  margin-right: auto;
+  font: 680 15px/1.3 var(--heading);
+  letter-spacing: -0.02em;
+}
+.auth-brand > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.auth-brand svg,
+.auth-closed {
+  color: var(--primary);
+}
+.auth-closed {
+  margin-bottom: 12px;
+}
+.auth-dialog .language {
+  gap: 6px;
+  font-size: 14px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.auth-dialog .language:hover {
+  color: var(--primary);
+}
+.auth-dialog h2 {
+  font-size: clamp(23px, 5.5vw, 27px);
+}
+.auth-copy {
+  font-size: 15px;
+  margin: 8px 0 20px;
+}
+.auth-dialog form {
+  margin: 18px 0 0;
+  gap: 15px;
+}
+.auth-dialog :is(input, button) {
+  scroll-margin-block: 76px 20px;
+}
+.auth-dialog input {
+  min-height: 45px;
+  border-color: color-mix(in srgb, var(--muted) 26%, var(--edge));
+}
+.auth-dialog input:focus {
+  border-color: var(--primary);
+}
+.auth-dialog label {
+  font-size: 14px;
+  font-weight: 650;
+  gap: 5px;
+}
+.auth-dialog .password-field label {
+  margin-bottom: 5px;
+}
+.auth-dialog .password-field input {
+  padding-right: 46px;
+}
+.auth-dialog .password-field button {
+  position: absolute;
+  right: 4px;
+  bottom: 5px;
+}
+.invite-field,
+.auth-code {
+  display: grid;
+  gap: 5px;
+}
+.auth-dialog .error,
+.auth-dialog .auth-wait {
+  margin: 0;
+  padding: 11px 14px;
+  font-size: 14px;
+}
+.auth-wait {
+  background: var(--soft);
+  border-radius: var(--radius);
+  display: flex;
+  gap: 4px 8px;
+  flex-wrap: wrap;
+  color: var(--danger);
+  font-variant-numeric: tabular-nums;
+}
+.code-controls {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(112px, 148px) 40px minmax(85px, 1fr);
+  gap: 7px;
+}
+.code-image {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  background: var(--soft);
+  color: var(--muted);
+  border-radius: min(8px, var(--radius));
+  border: 1px solid var(--border);
+  min-height: 46px;
+  font-size: 13px;
+  overflow: hidden;
+}
+.code-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.code-controls .icon {
+  width: 40px;
+  min-height: 42px;
+}
+.code-controls input {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+}
+.code-controls input::placeholder {
+  letter-spacing: normal;
+}
+.code-audio {
+  margin: 2px 0 0;
+}
+.code-audio summary {
+  list-style: none;
+  gap: 6px;
+  font-weight: 600;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  color: var(--primary);
+  font-size: 14px;
+}
+.code-audio summary::-webkit-details-marker {
+  display: none;
+}
+.code-audio summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.code-audio audio {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+.auth-dialog .auth-submit {
+  width: 100%;
+  min-height: 46px;
+}
+.auth-switch {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.auth-switch .link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+@media (max-width: 440px) {
+  .auth-dialog .language svg {
+    display: none;
+  }
+  .auth-brand {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .code-controls {
+    grid-template-columns: minmax(104px, 1fr) 36px minmax(86px, 0.95fr);
+    gap: 4px;
+  }
+  .code-controls .icon {
+    width: 36px;
+  }
+  .code-controls input {
+    padding-inline: 8px;
+    letter-spacing: 0.08em;
+  }
+}
+@media (max-width: 355px) {
+  .auth-dialog > .bar {
+    gap: 6px;
+  }
+  .auth-brand > :first-child {
+    display: none;
+  }
+}
+@media (max-height: 720px) {
+  dialog.auth-dialog {
+    padding-bottom: 12px;
+  }
+  .auth-dialog > .bar {
+    margin-bottom: 14px;
+    padding-block: 7px;
+  }
+  .auth-dialog form {
+    gap: 11px;
+    margin-top: 14px;
+  }
+}

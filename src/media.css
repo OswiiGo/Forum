@@ -1,0 +1,115 @@
+.media-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-top: -7px;
+  color: var(--muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.media-tools {
+  display: flex;
+  gap: 5px 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.media-tools .outline {
+  color: var(--fg);
+  padding: 7px 12px;
+  font-size: 14px;
+}
+.media-tools .outline svg {
+  color: var(--primary);
+}
+.media-tools small {
+  font-variant-numeric: tabular-nums;
+}
+.media-tools details {
+  margin-inline-start: auto;
+  font-size: 13px;
+}
+.media-tools summary {
+  padding: 6px 0;
+  width: fit-content;
+}
+.media-tools summary:hover {
+  color: var(--primary);
+}
+.media-tools details[open] {
+  flex-basis: 100%;
+}
+.media-tools details div {
+  display: grid;
+  gap: 3px;
+  background: var(--soft);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+}
+.media-picker ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.media-preview {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 0;
+  padding: 7px 6px 7px 10px;
+}
+.media-preview + .media-preview {
+  border-top: 1px solid var(--border);
+}
+.media-preview :is(img, video) {
+  width: 42px;
+  height: 42px;
+  object-fit: cover;
+  border-radius: 5px;
+  margin-inline-end: 10px;
+  background: var(--soft);
+}
+.media-name {
+  flex: 1;
+  min-width: 0;
+}
+.media-name span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  color: var(--fg);
+}
+.media-preview audio {
+  width: 100%;
+  flex-basis: 100%;
+  min-width: 0;
+  height: 38px;
+}
+.media-list {
+  margin: 20px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.media-list a {
+  width: fit-content;
+  max-width: 100%;
+  cursor: zoom-in;
+}
+.media-list :is(img, video, audio) {
+  display: block;
+  max-width: 100%;
+  border-radius: var(--radius);
+}
+.media-list :is(img, video) {
+  height: auto;
+  max-height: min(68dvh, 640px);
+  object-fit: contain;
+  background: var(--soft);
+}
+.media-list audio {
+  width: min(100%, 520px);
+}
