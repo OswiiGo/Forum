@@ -14,6 +14,10 @@ import { ArrowRight, Check, CircleCheck, Database, HardDrive, LockKeyhole, Serve
 import { SiteIconEditor, saveIcon } from './SiteIconEditor';
 import './setup.css';
 
+function environmentReady(info) {
+  return info?.ready && info.origin === location.origin;
+}
+
 const engines = {
   sqlite: { name: 'SQLite', Icon: HardDrive },
   postgresql: { name: 'PostgreSQL', Icon: Database, port: 5432 },
@@ -205,15 +209,94 @@ function DatabaseStep({ values, change, token, setToken, blocked, busy }) {
   );
 }
 
+function ServerCheck({ info }) {
+  const { t } = useForum();
+  const rows = [
+    [
+      info?.runtime,
+      t('Application server', '应用服务'),
+      [info?.runtime, info?.system].filter(Boolean).join(' · '),
+    ],
+    [info?.origin === location.origin, t('Site address', '站点地址'), location.origin],
+    [info?.assets, t('Website files', '网站文件'), t('Read access', '可读取')],
+    [info?.data, t('Private data directory', '私有数据目录'), t('Read and write', '可读写')],
+    [info?.media, t('Media directory', '媒体目录'), t('Read and write', '可读写')],
+  ];
+  return (
+    <div className="server-check">
+      <p>
+        {t(
+          'The Go server is included. Check the address and permissions before creating the database.',
+          '安装包已包含 Go 服务。请先确认站点地址和目录权限，再创建数据库。',
+        )}
+      </p>
+      <ul>
+        {rows.map(([ok, label, value]) => (
+          <li key={label} data-pass={!!ok}>
+            {ok ? <CircleCheck aria-hidden size={18} /> : <LockKeyhole aria-hidden size={18} />}
+            <strong>{label}</strong>
+            <span>{ok ? value : t('Check required', '需要检查')}</span>
+          </li>
+        ))}
+      </ul>
+      {!environmentReady(info) && (
+        <div role="alert" className="error">
+          {t(
+            'Verify the public address and proxy settings. Give the service account read access to the application and write access to the private data and media directories. Restart the service and check again.',
+            '检查站点地址与代理设置。请为服务账号授予程序读取权限以及私有数据和媒体目录的写入权限，重启服务后重新检查。',
+          )}
+        </div>
+      )}
+      {!safeOrigin && (
+        <div className="note">
+          {t(
+            'This connection uses HTTP. Use HTTPS before entering private information.',
+            '当前连接为 HTTP，输入敏感信息前请改用 HTTPS。',
+          )}
+        </div>
+      )}
+      <details>
+        <summary>{t('Server setup instructions', '服务器配置说明')}</summary>
+        <ol>
+          <li>
+            {t(
+              'Run ./start.sh from the extracted folder. No separate Go installation is needed.',
+              '在解压目录运行 ./start.sh，无需另装 Go。',
+            )}
+          </li>
+          <li>
+            {t(
+              'Point the domain to the server. Forward the original Host header to the service port and set PUBLIC_ORIGIN to the public address.',
+              '将域名解析到服务器，配置反向代理向服务端口转发原始 Host，并将 PUBLIC_ORIGIN 设置为站点公开地址。',
+            )}
+          </li>
+          <li>
+            {t(
+              'Keep the application files read-only and the data directory private. Never serve the entire extracted folder as a static website.',
+              '程序文件可设为只读。数据目录必须私有，请勿将整个解压目录作为静态网站公开。',
+            )}
+          </li>
+          <li>
+            {t(
+              'SQLite is built in. For PostgreSQL or MySQL, prepare an empty database and an account that can create tables.',
+              '已内置 SQLite。若使用 PostgreSQL 或 MySQL，请准备空数据库和有建表权限的账号。',
+            )}
+          </li>
+        </ol>
+      </details>
+    </div>
+  );
+}
 export function Setup() {
-  const { lang, t, state, setState, setLang, navigate } = useForum();
-  const [step, setStep] = useState(0);
+  const { t, state, setState, navigate } = useForum();
+  const [step, setStep] = useState(-1);
   const [draft, setDraft] = useState();
   const [reading, setReading] = useState(false);
   const [site, setSite] = useState({
     name: 'OsWiiGo Forum',
     description: '',
-    language: lang,
+    language: 'en',
+    multilingual: true,
     registrationMode: 'open',
     theme: 'ocean',
   });
@@ -222,14 +305,16 @@ export function Setup() {
   const [token, setToken] = useState('');
   const [installed, setInstalled] = useState(false);
   const engine = engines[database.engine].name;
-  const blocked = !safeOrigin && !state.databaseLocked && database.engine !== 'sqlite';
+  const blocked = step === 0 && !safeOrigin && !state.databaseLocked && database.engine !== 'sqlite';
   const steps = [
+    t('Server', '服务器'),
     t('Database', '数据库'),
     t('Community', '社区信息'),
     t('Appearance', '外观'),
     t('Admin', '管理员'),
   ];
   const headings = [
+    t('Check your server', '检查服务器环境'),
     t('Choose your database', '选择数据库'),
     t('Set up your community', '配置社区'),
     t('Customize your forum', '自定义论坛外观'),
@@ -253,6 +338,11 @@ export function Setup() {
   function submit(e) {
     e.preventDefault();
     if (busy || blocked || reading || installed) return;
+    if (step === -1) {
+      if (environmentReady(state.environment)) setStep(0);
+      else location.reload();
+      return;
+    }
     if (step === 1 || step === 2) {
       setStep(step + 1);
       return;
@@ -318,7 +408,6 @@ export function Setup() {
         );
         return;
       }
-      setLang(site.language);
       try {
         result = await saveIcon(draft, result);
         navigate('/#/', true);
@@ -344,16 +433,21 @@ export function Setup() {
         </div>
         <ol className="steps" aria-label={t('Installation progress', '安装进度')}>
           {steps.map((label, i) => (
-            <li key={i} className={step >= i ? 'current' : ''} aria-current={step === i ? 'step' : undefined}>
-              <span>{step > i ? <Check size={17} /> : i + 1}</span>
+            <li
+              key={i}
+              className={step + 1 >= i ? 'current' : ''}
+              aria-current={step + 1 === i ? 'step' : undefined}
+            >
+              <span>{step + 1 > i ? <Check size={17} /> : i + 1}</span>
               {label}
             </li>
           ))}
         </ol>
         <h1 ref={heading} tabIndex={-1}>
-          {step === 0 && state.databaseLocked ? t('Check your database', '检查数据库') : headings[step]}
+          {step === 0 && state.databaseLocked ? t('Check your database', '检查数据库') : headings[step + 1]}
         </h1>
         <form ref={form} method="post" autoComplete="off" onSubmit={submit} key={step}>
+          {step === -1 && <ServerCheck info={state.environment} />}
           {step === 0 && (
             <DatabaseStep
               values={database}
@@ -413,7 +507,7 @@ export function Setup() {
           )}
           <ErrorNote error={error} />
           <div className="actions">
-            {step > 0 && !installed && (
+            {step >= 0 && !installed && (
               <button
                 type="button"
                 className="outline"
@@ -427,20 +521,22 @@ export function Setup() {
               </button>
             )}
             {installed ? (
-              <button type="button" className="primary" onClick={() => location.reload()}>
+              <button type="button" className="primary" onClick={() => location.replace('/')}>
                 {t('Reload', '重新加载')}
               </button>
             ) : (
               <button className="primary" disabled={busy || reading || blocked}>
-                {busy
-                  ? step === 0
-                    ? t('Testing…', '测试中…')
-                    : t('Creating…', '正在创建…')
-                  : step === 0
-                    ? t('Test and continue', '测试连接并继续')
-                    : step === 3
-                      ? t('Create forum', '创建论坛')
-                      : t('Continue', '继续')}
+                {step === -1 && !environmentReady(state.environment)
+                  ? t('Check again', '重新检查')
+                  : busy
+                    ? step === 0
+                      ? t('Testing…', '测试中…')
+                      : t('Creating…', '正在创建…')
+                    : step === 0
+                      ? t('Test and continue', '测试连接并继续')
+                      : step === 3
+                        ? t('Create forum', '创建论坛')
+                        : t('Continue', '继续')}
                 <ArrowRight size={18} aria-hidden />
               </button>
             )}

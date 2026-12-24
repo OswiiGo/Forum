@@ -16,6 +16,25 @@ import { seedAvatar } from './avatarSeed';
 export const ForumContext = createContext(null);
 export const useForum = () => useContext(ForumContext);
 
+// A visitor choice is independent from both the site default and a signed-in account.
+const visitorLanguageKey = 'oswiigo-visitor-language';
+export function readVisitorLanguage() {
+  try {
+    const value = localStorage.getItem(visitorLanguageKey);
+    return ['en', 'zh'].includes(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+export function saveVisitorLanguage(value) {
+  try {
+    localStorage.setItem(visitorLanguageKey, value);
+  } catch {
+    // Keep the in-memory choice when browser storage is disabled.
+  }
+}
+
+
 export async function api(path, method = 'GET', data = {}) {
   const response = await fetch('/api/' + path, {
     method,
@@ -147,9 +166,15 @@ export function Brand({ name = 'OsWiiGo Forum', logoUrl }) {
   );
 }
 export function Language() {
-  const { lang, setLang } = useForum();
+  const { lang, setLang, multilingual, savingLanguage } = useForum();
+  if (!multilingual) return null;
   return (
-    <button type="button" className="plain language" onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')}>
+    <button
+      type="button"
+      className="plain language"
+      disabled={savingLanguage}
+      onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')}
+    >
       <Globe size={18} />
       {lang === 'zh' ? 'English' : '中文'}
     </button>
@@ -287,10 +312,32 @@ export function SiteFields({ site, change }) {
       </label>
       <label>
         {t('Default language', '默认语言')}
-        <select value={site.language} onChange={(e) => change({ language: e.target.value })}>
-          <option value="zh">简体中文</option>
+        <select name="language" value={site.language} onChange={(e) => change({ language: e.target.value })}>
           <option value="en">English</option>
+          <option value="zh">简体中文</option>
         </select>
+      </label>
+      <label className="language-policy">
+        <input
+          name="multilingual"
+          type="checkbox"
+          checked={site.multilingual !== false}
+          onChange={(e) => change({ multilingual: e.target.checked })}
+        />
+        <span>
+          {t('Allow language switching', '允许用户切换语言')}
+          <small>
+            {site.multilingual === false
+              ? t(
+                  'Everyone uses the default language. Saved preferences are kept.',
+                  '全站统一使用默认语言，已有个人偏好将保留。',
+                )
+              : t(
+                  'Members can choose their own interface language. Posts stay in their original language.',
+                  '用户可单独选择界面语言，帖子保留原文。',
+                )}
+          </small>
+        </span>
       </label>
       <label>
         {t('Registration', '注册方式')}

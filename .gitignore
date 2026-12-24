@@ -28,3 +28,9 @@ release/
 coverage/
 *.dump
 *.bak
+
+# Native Go service and installer state
+/oswiigo
+/backend/forum
+/install.html.disabled
+/install.lock

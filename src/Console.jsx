@@ -163,7 +163,7 @@ function Drawer({ selected, close }) {
 }
 
 function ConsoleHeader({ open }) {
-  const { t, lang, setLang } = useForum();
+  const { t, lang, setLang, multilingual, savingLanguage } = useForum();
   return (
     <header className="console-header">
       <button
@@ -179,15 +179,22 @@ function ConsoleHeader({ open }) {
         <ExternalLink size={17} />
         {t('View forum', '查看论坛')}
       </a>
-      <label className="console-lang">
-        <Globe size={18} aria-hidden />
-        <span>{t('English', '简体中文')}</span>
-        <ChevronDown size={15} aria-hidden />
-        <select aria-label={t('Language', '界面语言')} value={lang} onChange={(e) => setLang(e.target.value)}>
-          <option value="en">English</option>
-          <option value="zh">简体中文</option>
-        </select>
-      </label>
+      {multilingual && (
+        <label className="console-lang">
+          <Globe size={18} aria-hidden />
+          <span>{t('English', '简体中文')}</span>
+          <ChevronDown size={15} aria-hidden />
+          <select
+            disabled={savingLanguage}
+            aria-label={t('Language', '界面语言')}
+            value={lang}
+            onChange={(e) => setLang(e.target.value)}
+          >
+            <option value="en">English</option>
+            <option value="zh">简体中文</option>
+          </select>
+        </label>
+      )}
     </header>
   );
 }

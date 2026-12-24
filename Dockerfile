@@ -1,33 +1,26 @@
-FROM node:24-alpine AS build
+FROM node:24-alpine AS ui
 WORKDIR /build
 COPY package.json package-lock.json ./
 RUN npm ci --include=dev --ignore-scripts --no-audit --no-fund
-COPY index.html vite.config.js ./
+COPY index.html install.html vite.config.js ./
 COPY public ./public
 COPY src ./src
-RUN npm run build
+RUN npm run build && mv dist/install.html ./install.html
 
-FROM node:24-alpine AS drivers
-WORKDIR /drivers
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+FROM golang:1.27-alpine AS api
+WORKDIR /build
+COPY backend/go.mod backend/go.sum ./
+RUN go mod download
+COPY backend/ ./
+RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -buildvcs=false -ldflags="-s -w" -o /oswiigo .
 
-FROM node:24-alpine AS server
+FROM alpine:3.23 AS runtime
 WORKDIR /app
-ENV NODE_ENV=production HOST=0.0.0.0 PORT=4180 DATA_DIR=/app/data
-RUN mkdir -p /app/data && chown node:node /app/data && chmod 0700 /app/data
-COPY --from=drivers /drivers/node_modules ./node_modules
-COPY server ./server
-USER node
+ENV HOST=0.0.0.0 PORT=4180 DATA_DIR=/app/data
+RUN apk add --no-cache ca-certificates && mkdir -p /app/data && chmod 0700 /app/data && chown 1000:1000 /app/data
+COPY --from=ui /build/dist ./dist
+COPY --from=ui /build/install.html ./
+COPY --from=api /oswiigo ./
+USER 1000:1000
 EXPOSE 4180
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD ["node", "-e", "fetch('http://127.0.0.1:' + process.env.PORT + '/api/health').then(r=>r.json()).then(v=>process.exit(v.ok?0:1)).catch(()=>process.exit(1))"]
-CMD ["node", "server/index.mjs"]
-
-# Optional prebuilt UI. The external database drivers still use the lockfile.
-FROM server AS prebuilt
-COPY dist ./dist
-
-# Default target compiles the UI from the checked-in lockfile.
-FROM server AS runtime
-COPY --from=build /build/dist ./dist
+CMD ["./oswiigo"]

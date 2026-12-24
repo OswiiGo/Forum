@@ -5,7 +5,7 @@
   width: min(648px, 100%);
 }
 .setup-wizard .steps {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   color: var(--muted);
   gap: 4px;
   padding: 0 0 23px;
@@ -178,7 +178,7 @@
     flex: 1;
   }
 }
-@media (max-width: 460px) {
+@media (max-width: 580px) {
   .database-options {
     gap: 7px;
     grid-template-columns: minmax(0, 1fr);
@@ -226,5 +226,79 @@
   }
   .setup-wizard .steps li.current span {
     color: var(--buttonFg);
+  }
+}
+
+.server-check {
+  display: grid;
+  gap: 16px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.server-check p,
+.server-check details {
+  margin: 0;
+}
+.server-check summary {
+  font-weight: 650;
+  color: var(--primary);
+  padding: 4px 0;
+}
+.server-check ol {
+  padding-left: 20px;
+  color: var(--muted);
+}
+.server-check ol li {
+  margin-block: 8px;
+}
+.server-check ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-block: 1px solid var(--border);
+}
+.server-check ul li {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 20px 1fr minmax(0, 46%);
+  gap: 3px 10px;
+  padding: 13px 0;
+}
+.server-check ul li + li {
+  border-top: 1px solid var(--border);
+}
+.server-check li svg {
+  color: #107957;
+}
+.server-check li span {
+  text-align: right;
+  color: var(--muted);
+  font-size: 14px;
+}
+.server-check li[data-pass='false'] :is(svg, span) {
+  color: var(--danger);
+}
+@media (max-width: 525px) {
+  .server-check ul li {
+    grid-template-columns: 20px minmax(0, 1fr);
+    padding: 10px 0;
+  }
+  .server-check li span {
+    grid-column: 2;
+    text-align: left;
+  }
+}
+@media (max-width: 380px) {
+  .setup-wizard .steps {
+    gap: 5px;
+  }
+  .setup-wizard .steps li span {
+    width: 23px;
+    height: 23px;
+    font-size: 12px;
+  }
+  .setup-wizard .steps li[aria-current] {
+    font-size: 12px;
+    gap: 4px;
   }
 }

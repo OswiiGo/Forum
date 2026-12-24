@@ -94,8 +94,8 @@ function CodeField({ challenge, expired, failed, refresh, busy }) {
           </summary>
           <small id="audio-hint">
             {t(
-              'Count the beeps in each of five groups. Each count is one digit.',
-              '听五组提示音，每组声数对应一位数字（1 至 9）。',
+              'Enter the five digits you hear in English, in order.',
+              '按顺序输入英语播报的五位数字。',
             )}
           </small>
           <audio
@@ -114,7 +114,7 @@ function CodeField({ challenge, expired, failed, refresh, busy }) {
 
 function AuthForm({ mode, title }) {
   const create = mode === 'register';
-  const { t, state, setState, setModal } = useForum();
+  const { t, state, setState, setModal, guestLanguage } = useForum();
   const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
   const [expired, setExpired] = useState(false);
@@ -164,6 +164,7 @@ function AuthForm({ mode, title }) {
     event.preventDefault();
     if (!challenge || locked.current || blocked || expired) return;
     const data = Object.fromEntries(new FormData(event.currentTarget));
+    if (create && guestLanguage) data.language = guestLanguage;
     locked.current = true;
     setBusy(true);
     setError(undefined);

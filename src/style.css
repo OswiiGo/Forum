@@ -1572,3 +1572,16 @@ details {
 .supporter p:last-child {
   margin-bottom: 0;
 }
+
+.language-policy {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+.language-policy input {
+  margin: 2px 0 0;
+}
+.language-policy small {
+  margin-top: 3px;
+}

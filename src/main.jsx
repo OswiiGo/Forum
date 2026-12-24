@@ -21,6 +21,8 @@ import {
 } from 'lucide-react';
 import {
   ForumContext,
+  readVisitorLanguage,
+  saveVisitorLanguage,
   useForum,
   SiteIcon,
   Brand,
@@ -437,7 +439,14 @@ function useAccessRefresh(state, setState) {
         if (!stopped)
           setState((current) => {
             if (current.user?.id !== state.user?.id) return current;
-            if (next.user?.id !== current.user?.id || next.user?.role !== current.user?.role) return next;
+            if (
+              next.user?.id !== current.user?.id ||
+              next.user?.role !== current.user?.role ||
+              next.user?.language !== current.user?.language ||
+              next.site.language !== current.site.language ||
+              next.site.multilingual !== current.site.multilingual
+            )
+              return next;
             if (current.user?.membership?.expiresAt !== next.user?.membership?.expiresAt) return next;
             return JSON.stringify(current.moderation) === JSON.stringify(next.moderation)
               ? current
@@ -455,7 +464,14 @@ function useAccessRefresh(state, setState) {
       clearTimeout(timer);
       document.removeEventListener('visibilitychange', schedule);
     };
-  }, [state?.installed, state?.user?.id, setState]);
+  }, [
+    state?.installed,
+    state?.user?.id,
+    state?.user?.language,
+    state?.site?.language,
+    state?.site?.multilingual,
+    setState,
+  ]);
 }
 
 function App() {
@@ -469,20 +485,36 @@ function App() {
     if (invitation && next !== 'register') dismissInvite();
     showModal(next);
   }
-  const [choice, setChoice] = useState(() => {
-    try {
-      return localStorage.getItem('oswiigo-locale');
-    } catch {
-      return 'en';
-    }
-  });
-  const lang = choice || state?.site?.language || (navigator.language.startsWith('zh') ? 'zh' : 'en');
+  const [wizardLanguage, setWizardLanguage] = useState('en');
+  const [guestLanguage, setGuestLanguage] = useState(readVisitorLanguage);
+  const [savingLanguage, setSavingLanguage] = useState(false);
+  const multilingual = state?.site?.multilingual !== false;
+  const personal = state?.user ? state.user.language : guestLanguage;
+  const lang = !state?.installed ? wizardLanguage : (multilingual && personal) || state.site.language || 'en';
   const t = (en, zh) => (lang === 'zh' ? zh : en);
-  function setLang(next) {
-    setChoice(next);
+  async function setLang(next) {
+    if (!multilingual || savingLanguage) return;
+    if (!state?.installed) return setWizardLanguage(next);
+    if (!state.user) {
+      setGuestLanguage(next);
+      saveVisitorLanguage(next);
+      return;
+    }
+    const id = state.user.id;
+    setSavingLanguage(true);
     try {
-      localStorage.setItem('oswiigo-locale', next);
-    } catch {}
+      const saved = await api('me/language', 'PUT', { language: next });
+      setState((current) =>
+        current?.user?.id === id
+          ? { ...current, user: { ...current.user, language: saved.language } }
+          : current,
+      );
+    } catch (e) {
+      if (e.error === 'language_locked') await refresh().catch(() => {});
+      else alert(t('Unable to save your language. Please try again.', '暂时无法保存个人语言，请重试。'));
+    } finally {
+      setSavingLanguage(false);
+    }
   }
   const refresh = async () => {
     setState(await api('state'));
@@ -546,6 +578,9 @@ function App() {
         t,
         lang,
         setLang,
+        multilingual,
+        guestLanguage: !state?.user && multilingual ? guestLanguage : null,
+        savingLanguage,
         refresh,
         modal,
         setModal,
@@ -564,7 +599,16 @@ function App() {
     >
       {!state ? (
         <div className="welcome">
-          <Loading error={error} />
+          {error && location.pathname === '/install.html' ? (
+            <section className="setup" role="alert">
+              <h1>Check your server</h1>
+              <p>Start the Go service with <code>./start.sh</code>. Check that the proxy forwards both
+                <code> /install.html</code> and <code>/api/</code> to this service.</p>
+              <button className="primary" onClick={() => location.reload()}>Check again</button>
+            </section>
+          ) : (
+            <Loading error={error} />
+          )}
         </div>
       ) : !state.installed ? (
         <Setup />

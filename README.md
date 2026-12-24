@@ -20,21 +20,26 @@ The hosted demo opens as a guest. Use **Demo tools → Try user** to participate
 
 ### Use the downloadable Free Edition
 
-[Download the 0.8.3 ZIP](https://oswiigo.com/downloads/OsWiiGo-Forum-0.8.3.zip) and [SHA-256 checksum](https://oswiigo.com/downloads/OsWiiGo-Forum-0.8.3.zip.sha256). Extract the whole archive into a new directory. In the folder containing `package.json`, run `npm start` with Node.js 24 or later. The ZIP includes the built interface, server and database drivers. You can also use the Docker Compose instructions below.
+[Download the 0.9.0 ZIP](https://oswiigo.com/downloads/OsWiiGo-Forum-0.9.0.zip) and [SHA-256 checksum](https://oswiigo.com/downloads/OsWiiGo-Forum-0.9.0.zip.sha256). Extract the archive into an empty private directory on Linux x86-64 or ARM64. Follow the [installation guide](docs/INSTALL.md). The package includes the compiled Go service and web client.
+
+```sh
+./start.sh
+```
+
+Open [the installer](http://127.0.0.1:4180/install.html). For remote access, configure the listening address or HTTPS proxy before starting. Keep the web application read-only and allow writes to the private data directory. Installation retires `/install.html` and locks the setup API. New sites default to English. Only administrators can set the site default and enable or disable individual language selection. A member’s choice is saved on their account. Guests use a browser preference.
 
 ### Build from source
 
-Install Node.js 24 or later and npm. For a new site, use a fresh directory and an empty database. For an existing installation, follow the upgrade guide below.
+Install Go 1.26+ and Node.js 24+ with npm to build from source. For a new site, use a fresh directory and an empty database. For an existing installation, follow the upgrade guide below.
 
 ```sh
 git clone https://github.com/OswiiGo/Forum.git
 cd Forum
 npm ci
-npm run build
 npm start
 ```
 
-1. Open [the local installation wizard](http://127.0.0.1:4180/). SQLite creates a local database automatically. For PostgreSQL or MySQL, provide a dedicated empty database and test its connection in the wizard.
+1. Open [the local installation wizard](http://127.0.0.1:4180/install.html). SQLite creates a local database automatically. For PostgreSQL or MySQL, provide a dedicated empty database and test its connection in the wizard.
 2. Configure the forum and create the administrator account. There are no default credentials. Keep the site private until setup is complete.
 3. Open [the administration console](http://127.0.0.1:4180/console) to configure access. Use a separate member account to create topics and replies. Administrators can review and remove posts.
 
@@ -44,23 +49,23 @@ npm start
 docker compose -p oswiigo-forum-free up -d --build
 ```
 
-The service listens on the host's loopback port 4180. When prompted, retrieve the setup token privately from `/app/data/setup-token` inside the container. Keep the original Compose project name and named volume across restarts and upgrades. Native Node.js and Compose installations use separate data locations by default.
+The service listens on the host's loopback port 4180. When prompted, retrieve the setup token privately from `/app/data/setup-token` inside the container. Keep the original Compose project name and named volume across restarts and upgrades. Native Go and Compose installations use separate data locations by default.
 
 ### Build the downloadable ZIP
 
-With Node.js 24 or later and Info-ZIP `zip` and `unzip` installed, run `npm ci` in a clean source checkout, then run the following command.
+With Go 1.26+, Node.js 24+ and Info-ZIP `zip` and `unzip` installed, run `npm ci` in a clean source checkout, then run the following command.
 
 ```sh
 node scripts/build-distribution.mjs
 ```
 
-The script builds production assets, bundles the server and its workers, verifies the ZIP and writes it alongside its SHA-256 checksum in `release/`. To select another output directory, pass its path as the first argument. No running forum or configured database is needed.
+The script builds production assets, cross-compiles the Go server for both Linux targets, verifies the ZIP and writes it alongside its SHA-256 checksum in `release/`. To select another output directory, pass its path as the first argument. No running forum or configured database is needed.
 
 ## Data and deployment
 
 ### Upgrade without reinstalling
 
-The GitHub and full editions use **the same storage schema**. Version 0.8.3 can upgrade a GitHub 0.7.1 site in place, including existing memberships, media, moderator permissions, sessions and the original installation ID.
+The GitHub and full editions use **the same storage schema**. Version 0.9.0 can upgrade a GitHub 0.8.3 site in place, including existing memberships, media, moderator permissions, sessions and the original installation ID.
 
 1. After [purchasing Commercial](https://oswiigo.com/checkout.html), download the full package and the `.license` file from the payment confirmation page. With an existing valid license, you can [download the full package again](https://oswiigo.com/checkout.html#download). Downloading does not bind the license to a forum.
 2. Stop the old service and back up the data directory and database together. Extract the full package into a separate folder. Reuse the existing database and **the same absolute `DATA_DIR`**. With Compose, reuse the original project name and volume. Start only the new program. It applies the migration automatically. If the setup wizard appears, stop and verify the data mount.
@@ -82,12 +87,12 @@ For public access, terminate HTTPS at a reverse proxy, set `PUBLIC_ORIGIN` to th
 
 ## Review the source
 
-- [HTTP entry point](server/index.mjs) and [API request handling](server/api.mjs)
-- [Forum and permissions](server/forum.mjs), [social features](server/social.mjs) and [review workflow](server/review.mjs)
+- [HTTP entry point](backend/main.go) and [API request handling](backend/core.go)
+- [Forum and permissions](backend/community.go), [social features](backend/community_social.go) and [review workflow](backend/community_review.go)
 - [Web application](src/main.jsx) and [administration console](src/Console.jsx)
-- [Automated tests](tests) and [Free Edition checks](tests/free-edition.test.mjs)
+- [Installer tests](backend/installer_test.go), [community tests](backend/community_test.go) and [storage migrations](backend/db_schema.go)
 
-Run `npm test` for local tests, or `npm run check` to build and test. PostgreSQL and MySQL tests require dedicated disposable test databases and skip when these are absent. See the [database tests](tests/databases.test.mjs) and [installation tests](tests/database-setup.test.mjs).
+Run `npm test` for local tests, or `npm run check` to build and test. The production server is in `backend/`. The previous `server/` and `tests/` directories provide 0.8.x compatibility fixtures and regression tests only. Neither is shipped in the ZIP. Legacy PostgreSQL and MySQL tests require dedicated disposable test databases and skip when these are absent. See the [database tests](tests/databases.test.mjs) and [installation tests](tests/database-setup.test.mjs).
 
 ## Use and attribution
 

@@ -1,8 +1,6 @@
 services:
   forum:
-    build:
-      context: .
-      target: "${FORUM_BUILD_TARGET:-runtime}"
+    build: .
     init: true
     restart: unless-stopped
     read_only: true
