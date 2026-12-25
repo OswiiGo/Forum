@@ -85,6 +85,8 @@ export function initialize(db, site, admin, hash, beforeCommit) {
   return id;
 }
 
+export const defaultSiteName = 'OswiiGo Forum';
+
 export function readSite(db) {
   const site = db
     .prepare(
@@ -93,6 +95,8 @@ export function readSite(db) {
        FROM site WHERE id=1`,
     )
     .get();
+  // Normalize only the exact previous default, without rewriting stored settings.
+  if (site.name === 'OsWiiGo Forum') site.name = defaultSiteName;
   site.registrationOpen = Boolean(site.registrationOpen);
   return site;
 }

@@ -406,7 +406,7 @@ func main() {
 	srv := http.Server{Addr: addr, Handler: a, ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 2 * time.Minute, IdleTimeout: 60 * time.Second, WriteTimeout: 3 * time.Minute, MaxHeaderBytes: 32768}
 	stop, done := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer done()
-	log.Printf("OsWiiGo Forum %s listening on %s", version, addr)
+	log.Printf("OswiiGo Forum %s listening on %s", version, addr)
 	if !a.ready() {
 		log.Print("Open /install.html to set up the forum. Keep the private data directory outside the web root.")
 	}

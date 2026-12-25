@@ -82,7 +82,7 @@ const migrations = [
   `ALTER TABLE site ADD COLUMN registration_mode TEXT NOT NULL DEFAULT 'open'
      CHECK (registration_mode IN ('open','closed','invite'));
    UPDATE site SET registration_mode=CASE WHEN registration_open=1 THEN 'open' ELSE 'closed' END;
-   UPDATE site SET name='OsWiiGo Forum' WHERE name='Oswiigo Forum';
+   UPDATE site SET name='OswiiGo Forum' WHERE name='Oswiigo Forum';
    CREATE TABLE invites (
      id INTEGER PRIMARY KEY AUTOINCREMENT,
      digest TEXT UNIQUE NOT NULL,
@@ -205,7 +205,7 @@ function inspect(db, expected) {
   const v = schemaVersion(db);
   const marker = db.prepare('PRAGMA application_id').get().application_id;
   const tables = new Set(db.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%'").all().map(r=>r.name));
-  if (v > version) throw new Error('This database requires a newer version of OsWiiGo Forum.');
+  if (v > version) throw new Error('This database requires a newer version of OswiiGo Forum.');
   if (!v) {
     if (expected) different();
     if (marker || tables.size || db.prepare("SELECT 1 FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%'").get()) invalid();

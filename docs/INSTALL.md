@@ -1,4 +1,4 @@
-# OsWiiGo Forum 0.9.0
+# OswiiGo Forum 0.9.0
 
 The ZIP contains a native Go service for Linux x86-64 and ARM64, the web client and an installation wizard. The host needs a POSIX shell and CA certificates. No compiler, package manager or JavaScript server is needed.
 

@@ -28,7 +28,7 @@ async function connect() {
     });
     connection = new Client({
       ...options,
-      application_name: 'OsWiiGo Forum',
+      application_name: 'OswiiGo Forum',
       connectionTimeoutMillis: 5000,
       keepAlive: true,
       statement_timeout: 7000,

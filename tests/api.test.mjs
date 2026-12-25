@@ -280,11 +280,25 @@ test('SPA fallback, protected data, validation, request limits, expired sessions
   assert.equal((await admin.post('login', {}, 429)).error, 'rate_limited');
 });
 
+test('only the previous default site name gets the current spelling on read', async (t) => {
+  const app = await fixture(t);
+  const admin = app.client();
+  await admin.post('setup', owner);
+  for (const [stored, expected] of [
+    ['OsWiiGo Forum', 'OswiiGo Forum'],
+    ['OsWiiGo Forum Club', 'OsWiiGo Forum Club'],
+  ]) {
+    app.db.prepare('UPDATE site SET name=? WHERE id=1').run(stored);
+    assert.equal((await admin.get('state')).site.name, expected);
+    assert.equal(app.db.prepare('SELECT name FROM site WHERE id=1').get().name, stored);
+  }
+});
+
 test('registration policy survives changes between open, invite-only and closed modes', async (t) => {
   const app = await fixture(t);
   const admin = app.client();
   const defaultSite = await admin.post('setup', { ...owner, name: undefined });
-  assert.equal(defaultSite.site.name, 'OsWiiGo Forum');
+  assert.equal(defaultSite.site.name, 'OswiiGo Forum');
   assert.equal(defaultSite.site.logoUrl, null);
   assert.equal(defaultSite.site.registrationMode, 'open');
   await admin.patch('settings', { registrationMode: 'unexpected' }, 400);

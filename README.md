@@ -1,4 +1,4 @@
-# OsWiiGo Forum · Free Edition
+# OswiiGo Forum · Free Edition
 
 A self-hosted community platform for discussions, social feeds and member groups. Run it on your own infrastructure, choose a database during setup and manage the community from a separate administration console.
 
@@ -20,7 +20,7 @@ The hosted demo opens as a guest. Use **Demo tools → Try user** to participate
 
 ### Use the downloadable Free Edition
 
-[Download the 0.9.0 ZIP](https://oswiigo.com/downloads/OsWiiGo-Forum-0.9.0.zip) and [SHA-256 checksum](https://oswiigo.com/downloads/OsWiiGo-Forum-0.9.0.zip.sha256). Extract the archive into an empty private directory on Linux x86-64 or ARM64. Follow the [installation guide](docs/INSTALL.md). The package includes the compiled Go service and web client.
+[Download the 0.9.0 ZIP](https://oswiigo.com/downloads/OswiiGo-Forum-0.9.0.zip) and [SHA-256 checksum](https://oswiigo.com/downloads/OswiiGo-Forum-0.9.0.zip.sha256). Extract the archive into an empty private directory on Linux x86-64 or ARM64. Follow the [installation guide](docs/INSTALL.md). The package includes the compiled Go service and web client.
 
 ```sh
 ./start.sh
@@ -96,4 +96,4 @@ Run `npm test` for local tests, or `npm run check` to build and test. The produc
 
 ## Use and attribution
 
-OsWiiGo Forum Free Edition is available for noncommercial use. Retain the “Powered by OsWiiGo Forum” footer credit and link. See the [product terms](https://oswiigo.com/terms.html) for details. Third-party packages and fonts retain their respective licenses. See [notices](THIRD-PARTY-NOTICES.md) and [font licenses](public/fonts).
+OswiiGo Forum Free Edition is available for noncommercial use. Retain the “Powered by OswiiGo Forum” footer credit and link. See the [product terms](https://oswiigo.com/terms.html) for details. Third-party packages and fonts retain their respective licenses. See [notices](THIRD-PARTY-NOTICES.md) and [font licenses](public/fonts).

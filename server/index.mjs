@@ -68,7 +68,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const { server, host, dir, requiresToken } = createForum();
   const port = Number(process.env.PORT || 4180);
   server.listen(port, host, () => {
-    console.log('OsWiiGo Forum listening on ' + host + ':' + server.address().port);
+    console.log('OswiiGo Forum listening on ' + host + ':' + server.address().port);
     if (requiresToken && !process.env.SETUP_TOKEN)
       console.log('Read setup token from ' + join(dir, 'setup-token'));
   });

@@ -23,7 +23,7 @@ const read = (file) => readFileSync(join(root, file), 'utf8');
 const { name, version } = JSON.parse(read('package.json'));
 assert.equal(name, 'oswiigo-forum-free');
 assert.match(version, /^\d+\.\d+\.\d+$/);
-const release = 'OsWiiGo-Forum-' + version;
+const release = 'OswiiGo-Forum-' + version;
 const archive = release + '.zip';
 const outputDir = process.argv[2] ? resolve(process.argv[2]) : join(root, 'release');
 const stage = mkdtempSync(join(tmpdir(), 'oswiigo-free-'));

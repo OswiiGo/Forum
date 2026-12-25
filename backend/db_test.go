@@ -47,6 +47,21 @@ func dbTestAPIError(t *testing.T, code string, fn func()) {
 	}
 }
 
+func TestDefaultSiteBrand(t *testing.T) {
+	dbTestEnv(t)
+	if siteFields(M{})["name"] != "OswiiGo Forum" {
+		t.Fatal("incorrect default site name")
+	}
+	db := dbTestOpen(t, t.TempDir())
+	dbTestInstall(db, nil)
+	for stored, want := range map[string]string{"OsWiiGo Forum": "OswiiGo Forum", "OsWiiGo Forum Club": "OsWiiGo Forum Club"} {
+		db.Exec("UPDATE site SET name=? WHERE id=1", stored)
+		if readSite(db)["name"] != want || db.One("SELECT name FROM site WHERE id=1")["name"] != stored {
+			t.Fatalf("unexpected site name for %q", stored)
+		}
+	}
+}
+
 func TestDBInstallAndReopen(t *testing.T) {
 	dbTestEnv(t)
 	dir := filepath.Join(t.TempDir(), "store ?+% # 数据")

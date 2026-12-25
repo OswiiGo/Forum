@@ -1,7 +1,7 @@
 ALTER TABLE site ADD COLUMN registration_mode TEXT NOT NULL DEFAULT 'open'
   CHECK (registration_mode IN ('open','closed','invite'));
 UPDATE site SET registration_mode=CASE WHEN registration_open=1 THEN 'open' ELSE 'closed' END;
-UPDATE site SET name='OsWiiGo Forum' WHERE name='Oswiigo Forum';
+UPDATE site SET name='OswiiGo Forum' WHERE name='Oswiigo Forum';
 
 CREATE TABLE invites (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

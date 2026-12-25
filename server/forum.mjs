@@ -4,7 +4,7 @@ import { publicTopic, publicReply, publicCounts } from './visibility.mjs';
 import { enqueue, matchesForReview, myReplies, removeReceipt, reviewRoute } from './review.mjs';
 import { mediaBatch, savePost, deletePost } from './media.mjs';
 import { moderationFor, moderatorRoute, revokeUser } from './moderators.mjs';
-import { keyOf, readSite, state, transaction } from './db.mjs';
+import { defaultSiteName, keyOf, readSite, state, transaction } from './db.mjs';
 import {
   bool,
   choice,
@@ -21,7 +21,7 @@ import {
 const themes = ['ocean', 'forest', 'plum', 'sunset', 'ink', 'sand', 'rose', 'midnight'];
 export function siteFields(input) {
   const {
-    name = 'OsWiiGo Forum',
+    name = defaultSiteName,
     description = '',
     language = 'en',
     theme = 'ocean',

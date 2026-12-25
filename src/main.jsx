@@ -172,7 +172,7 @@ function ForumFooter() {
           <a href="#/" aria-label={site.name} className="footer-icon">
             <SiteIcon src={site.logoUrl} size={32} />
           </a>
-          {site.name === 'OsWiiGo Forum' ? (
+          {site.name === 'OswiiGo Forum' ? (
             <a
               className="footer-signature"
               href="https://oswiigo.com/"
@@ -181,7 +181,7 @@ function ForumFooter() {
             >
               <span>{t('Powered by', '论坛技术支持')}</span>
               <strong className="footer-title">
-                OsWiiGo Forum <ArrowUpRight aria-hidden size={15} />
+                OswiiGo Forum <ArrowUpRight aria-hidden size={15} />
               </strong>
             </a>
           ) : (
@@ -195,7 +195,7 @@ function ForumFooter() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {t('Powered by OsWiiGo Forum', '由 OsWiiGo Forum 提供支持')}{' '}
+                {t('Powered by OswiiGo Forum', '由 OswiiGo Forum 提供支持')}{' '}
                 <ArrowUpRight aria-hidden size={14} />
               </a>
             </div>
@@ -557,7 +557,7 @@ function App() {
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
     document.documentElement.dataset.theme = consolePage ? 'ocean' : state?.site?.theme || 'ocean';
     document.title =
-      (consolePage ? t('Administration', '管理后台') + ' · ' : '') + (state?.site?.name || 'OsWiiGo Forum');
+      (consolePage ? t('Administration', '管理后台') + ' · ' : '') + (state?.site?.name || 'OswiiGo Forum');
   }, [state?.site?.name, state?.site?.theme, lang, consolePage]);
   useEffect(() => {
     const icon = document.querySelector('link[rel="icon"]');

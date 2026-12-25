@@ -101,7 +101,7 @@ func dbPostgres(s *dbSettings) driver.Connector {
 	cfg.Fallbacks = nil
 	cfg.ConnectTimeout = 5 * time.Second
 	cfg.RuntimeParams = map[string]string{
-		"application_name": "OsWiiGo Forum", "search_path": "public", "client_encoding": "UTF8",
+		"application_name": "OswiiGo Forum", "search_path": "public", "client_encoding": "UTF8",
 		"lock_timeout": "5000", "statement_timeout": "7000", "idle_in_transaction_session_timeout": "15000",
 	}
 	return stdlib.GetConnector(*cfg)

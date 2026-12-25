@@ -1,4 +1,4 @@
-# OsWiiGo Forum 0.9.0 · Database setup / 数据库部署
+# OswiiGo Forum 0.9.0 · Database setup / 数据库部署
 
 [中文说明](#数据库安装与升级)
 

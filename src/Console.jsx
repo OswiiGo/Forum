@@ -81,7 +81,7 @@ function Navigation({ selected, close }) {
       navigate('/#/', true);
     });
   }
-  const name = site.name === 'OsWiiGo Forum' ? 'OsWiiGo' : site.name;
+  const name = site.name === 'OswiiGo Forum' ? 'OswiiGo' : site.name;
   return (
     <div className="console-side">
       <div className="console-identity">

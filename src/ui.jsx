@@ -149,14 +149,14 @@ export function SiteIcon({ src, size = 34 }) {
     <MessagesSquare aria-hidden size={size} strokeWidth={2.45} />
   );
 }
-export function Brand({ name = 'OsWiiGo Forum', logoUrl }) {
+export function Brand({ name = 'OswiiGo Forum', logoUrl }) {
   return (
     <a className="brand" href="#/" title={name}>
       <SiteIcon src={logoUrl} />
       <span>
-        {name === 'OsWiiGo Forum' ? (
+        {name === 'OswiiGo Forum' ? (
           <>
-            OsWiiGo <b>Forum</b>
+            OswiiGo <b>Forum</b>
           </>
         ) : (
           name

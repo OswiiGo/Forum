@@ -154,5 +154,5 @@ func statusPage(c *C, code int, title, copy, link, label string) {
 		return
 	}
 	// Only constant, server-supplied strings are permitted here.
-	io.WriteString(c.W, `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>`+title+`</title><style>body{margin:0 auto;padding:12vh 6vw;max-width:34rem;font:16px/1.6 system-ui,sans-serif;color:#152040}b,a{color:#075cd6}h1{line-height:1.2;letter-spacing:-.04em}p{color:#516282}a{display:inline-block;padding:10px 0}</style><main><b>OsWiiGo Forum</b><h1>`+title+`</h1><p>`+copy+`</p><a href="`+link+`">`+label+`</a></main></html>`)
+	io.WriteString(c.W, `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>`+title+`</title><style>body{margin:0 auto;padding:12vh 6vw;max-width:34rem;font:16px/1.6 system-ui,sans-serif;color:#152040}b,a{color:#075cd6}h1{line-height:1.2;letter-spacing:-.04em}p{color:#516282}a{display:inline-block;padding:10px 0}</style><main><b>OswiiGo Forum</b><h1>`+title+`</h1><p>`+copy+`</p><a href="`+link+`">`+label+`</a></main></html>`)
 }

@@ -293,7 +293,7 @@ export function Setup() {
   const [draft, setDraft] = useState();
   const [reading, setReading] = useState(false);
   const [site, setSite] = useState({
-    name: 'OsWiiGo Forum',
+    name: 'OswiiGo Forum',
     description: '',
     language: 'en',
     multilingual: true,

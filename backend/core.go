@@ -146,6 +146,8 @@ func defaultVal(m M, key string, fallback any) any {
 	return fallback
 }
 
+const defaultSiteName = "OswiiGo Forum"
+
 func siteFields(in M) M {
 	legacy := "open"
 	if !boolean(defaultVal(in, "registrationOpen", true), "registrationOpen") {
@@ -153,7 +155,7 @@ func siteFields(in M) M {
 	}
 	mode := choice(defaultVal(in, "registrationMode", legacy), "registrationMode", "open", "closed", "invite")
 	return M{
-		"name":             text(defaultVal(in, "name", "OsWiiGo Forum"), "name", 2, 60),
+		"name":             text(defaultVal(in, "name", defaultSiteName), "name", 2, 60),
 		"description":      text(defaultVal(in, "description", ""), "description", 0, 240, true),
 		"language":         choice(defaultVal(in, "language", "en"), "language", "en", "zh"),
 		"multilingual":     boolean(defaultVal(in, "multilingual", true), "multilingual"),
@@ -163,6 +165,10 @@ func siteFields(in M) M {
 }
 func readSite(db *DB) M {
 	s := db.One("SELECT name,description,language,multilingual,theme,registration_open AS registrationOpen,registration_mode AS registrationMode,(SELECT '/api/logo/' || digest FROM site_logo WHERE id=1) AS logoUrl FROM site WHERE id=1")
+	// Normalize only the exact previous default, without rewriting stored settings.
+	if s["name"] == "OsWiiGo Forum" {
+		s["name"] = defaultSiteName
+	}
 	s["multilingual"] = flag(s["multilingual"])
 	s["registrationOpen"] = flag(s["registrationOpen"])
 	return s

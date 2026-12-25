@@ -15,6 +15,9 @@ import (
 //go:embed sql/*.sql
 var dbSQL embed.FS
 
+// Keep the on-disk schema marker and MySQL lock identity compatible across upgrades.
+const dbProductMarker = "OsWiiGo Forum"
+
 const (
 	dbSQLiteID       = 0x4f57474f
 	dbSQLiteLegacyID = 0x4f574746
@@ -230,9 +233,9 @@ func dbRemoteMarker(db *DB) {
 	const definition = "(id INTEGER PRIMARY KEY CHECK(id=1), product VARCHAR(32) NOT NULL, version INTEGER NOT NULL, installed INTEGER NOT NULL CHECK(installed IN (0,1)))"
 	if db.Engine == "postgresql" {
 		db.Exec("CREATE TABLE forum_schema " + definition)
-		db.Exec("INSERT INTO forum_schema VALUES(1,'OsWiiGo Forum',0,0)")
+		db.Exec("INSERT INTO forum_schema VALUES(1,'" + dbProductMarker + "',0,0)")
 	} else {
-		db.Exec("CREATE TABLE forum_schema " + definition + " ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_bin AS SELECT 1 AS id, 'OsWiiGo Forum' AS product, 0 AS version, 0 AS installed")
+		db.Exec("CREATE TABLE forum_schema " + definition + " ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_bin AS SELECT 1 AS id, '" + dbProductMarker + "' AS product, 0 AS version, 0 AS installed")
 	}
 }
 
@@ -251,8 +254,8 @@ func dbRemoteStatus(db *DB, found dbTables, expected string) (int, bool, string)
 	found.require("forum_schema")
 	row := db.One("SELECT product,version,installed FROM forum_schema WHERE id=1")
 	v := int(num(row["version"]))
-	legacy := row["product"] == "OsWiiGo Forum Free"
-	if v < 0 || v > dbServerVersion || (!legacy && row["product"] != "OsWiiGo Forum") || (legacy && v > 1) {
+	legacy := row["product"] == dbProductMarker+" Free"
+	if v < 0 || v > dbServerVersion || (!legacy && row["product"] != dbProductMarker) || (legacy && v > 1) {
 		panic(errDBVersion)
 	}
 	if v > 0 {
@@ -356,8 +359,8 @@ func dbRemoteUpgrade(db *DB, found dbTables, v int) {
 
 func dbPrepareRemote(store *dbStore, ctx context.Context, conn *sql.Conn, expected string, install *dbSeed) string {
 	db := &DB{dbStore: store, ctx: ctx, runner: conn}
-	acquire := "SELECT GET_LOCK(SHA2(CONCAT('OsWiiGo Forum:',DATABASE()),256),0) AS held"
-	release := "SELECT RELEASE_LOCK(SHA2(CONCAT('OsWiiGo Forum:',DATABASE()),256))"
+	acquire := "SELECT GET_LOCK(SHA2(CONCAT('" + dbProductMarker + ":',DATABASE()),256),0) AS held"
+	release := "SELECT RELEASE_LOCK(SHA2(CONCAT('" + dbProductMarker + ":',DATABASE()),256))"
 	if db.Engine == "postgresql" {
 		acquire = "SELECT pg_try_advisory_lock(hashtext(current_database()),188376744) AS held"
 		release = "SELECT pg_advisory_unlock(hashtext(current_database()),188376744)"
@@ -425,7 +428,7 @@ func dbRemoteInit(db *DB, conn *sql.Conn, expected string, install *dbSeed) stri
 			if install != nil {
 				id = install.apply(tx)
 			}
-			tx.Exec("UPDATE forum_schema SET product='OsWiiGo Forum',version=?,installed=1 WHERE id=1", dbServerVersion)
+			tx.Exec("UPDATE forum_schema SET product='"+dbProductMarker+"',version=?,installed=1 WHERE id=1", dbServerVersion)
 			dbRemoteStatus(tx, dbRemoteTables(tx), id)
 		}
 		if db.tx != nil {

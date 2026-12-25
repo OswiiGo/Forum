@@ -119,7 +119,7 @@ SOFTWARE.
 
 ## Open Peeps default avatars
 
-[Open Peeps](https://www.openpeeps.com/) by Pablo Stanley, adapted by [DiceBear](https://www.dicebear.com/styles/open-peeps/). The artwork is available under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The generator code is licensed under MIT. OsWiiGo creates circular portraits locally in the browser.
+[Open Peeps](https://www.openpeeps.com/) by Pablo Stanley, adapted by [DiceBear](https://www.dicebear.com/styles/open-peeps/). The artwork is available under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The generator code is licensed under MIT. OswiiGo creates circular portraits locally in the browser.
 
 ## @dicebear/core 9.4.3
 

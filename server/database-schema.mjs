@@ -2,8 +2,9 @@ import { communityIndexes, communityTables } from './community-schema.mjs';
 // External databases are dedicated to one forum. Create the schema before
 // starting the setup transaction: MySQL DDL implicitly commits. Version 0
 // identifies an interrupted, resumable bootstrap owned by this application.
+// Persistent schema and MySQL lock identity shared with previous releases.
 const marker = 'OsWiiGo Forum';
-const legacyFree = 'OsWiiGo Forum Free';
+const legacyFree = marker + ' Free';
 const version = 4;
 const core = [
   'site',
@@ -99,7 +100,7 @@ export async function bootstrap(engine, query, { mode, expected } = {}) {
     const occupied = await query(
       pg
         ? 'SELECT pg_try_advisory_lock(hashtext(current_database()), 188376744) AS held'
-        : "SELECT GET_LOCK(SHA2(CONCAT('OsWiiGo Forum:',DATABASE()),256),0) AS held",
+        : `SELECT GET_LOCK(SHA2(CONCAT('${marker}:',DATABASE()),256),0) AS held`,
     );
     if (!occupied.rows[0].held) return 'busy';
   }
@@ -143,7 +144,7 @@ export async function bootstrap(engine, query, { mode, expected } = {}) {
     if (pg) {
       await query('BEGIN');
       await create('forum_schema', definition);
-      await query("INSERT INTO forum_schema VALUES(1,'OsWiiGo Forum',0,0)");
+      await query(`INSERT INTO forum_schema VALUES(1,'${marker}',0,0)`);
       await query('COMMIT');
     } else {
       await query(
@@ -151,7 +152,7 @@ export async function bootstrap(engine, query, { mode, expected } = {}) {
           definition +
           ')' +
           tail +
-          " AS SELECT 1 AS id, 'OsWiiGo Forum' AS product, 0 AS version, 0 AS installed",
+          ` AS SELECT 1 AS id, '${marker}' AS product, 0 AS version, 0 AS installed`,
       );
       found.add('forum_schema');
     }
