@@ -4,6 +4,8 @@ A self-hosted community platform for discussions, social feeds and member groups
 
 [Product website](https://oswiigo.com/forum.html) · [Live demo](https://demo.oswiigo.com/) · [Database guide](docs/DATABASES.md) · [Terms of use](https://oswiigo.com/terms.html)
 
+[Installation walkthrough](docs/installation/README.md) · [中文图文安装指南](docs/installation/README.zh-CN.md)
+
 ## What you can do
 
 | Area | Free Edition |
@@ -27,6 +29,10 @@ The hosted demo opens as a guest. Use **Demo tools → Try user** to participate
 ```
 
 Open [the installer](http://127.0.0.1:4180/install.html). For remote access, configure the listening address or HTTPS proxy before starting. Keep the web application read-only and allow writes to the private data directory. Installation retires `/install.html` and locks the setup API. New sites default to English. Only administrators can set the site default and enable or disable individual language selection. A member’s choice is saved on their account. Guests use a browser preference.
+
+Follow the [five illustrated steps](docs/installation/README.md) to check the server, connect a database, configure the community, select a theme and create the administrator account.
+
+[<img src="docs/installation/en/02-database.png" alt="OswiiGo Forum installer with SQLite selected" width="540">](docs/installation/README.md)
 
 ### Build from source
 
