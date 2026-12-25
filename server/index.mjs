@@ -4,13 +4,19 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { openManagedDatabase } from './database-setup.mjs';
 import { installed } from './db.mjs';
 import { ApiError, configureAccess, missing } from './security.mjs';
+import { createDiceThumb } from './dice-thumb.mjs';
 import { createApi } from './api.mjs';
 
 import { serveUi, inside, json } from './http.mjs';
 export { serveUi };
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
-export function createForum({ env = process.env, dist = join(root, 'dist'), authGuard } = {}) {
+export function createForum({
+  env = process.env,
+  dist = join(root, 'dist'),
+  authGuard,
+  fetchImpl = globalThis.fetch,
+} = {}) {
   const dir = resolve(env.DATA_DIR || join(root, 'data'));
   if (inside(dist, dir)) throw new Error('DATA_DIR must be outside the public dist directory.');
   const db = openManagedDatabase(dir, env);
@@ -22,6 +28,7 @@ export function createForum({ env = process.env, dist = join(root, 'dist'), auth
     db.close();
     throw error;
   }
+  const serveDiceThumb = createDiceThumb(fetchImpl);
   const server = createServer({ requestTimeout: 120_000, headersTimeout: 15_000 }, async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -33,6 +40,7 @@ export function createForum({ env = process.env, dist = join(root, 'dist'), auth
     try {
       if (!req.url.startsWith('/') || req.url.startsWith('//') || req.url.includes('\\')) missing();
       const url = new URL(req.url, 'http://localhost');
+      if (url.pathname.startsWith('/avatars/dice-thumb/')) return await serveDiceThumb(req, res);
       if (url.pathname === '/api' || url.pathname.startsWith('/api/')) await api(req, res, url);
       else await serveUi(req, res, url.pathname, dist);
     } catch (error) {

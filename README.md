@@ -81,7 +81,7 @@ Administrators can upload or reset the logo under **Appearance** (`/console/appe
 
 ### Profile pictures
 
-Choose **Edit avatar** from the account menu to upload a PNG, JPEG or WebP image, adjust the crop and save. Restore the default at any time. The circular defaults use [Open Peeps](https://www.dicebear.com/styles/open-peeps/) artwork by Pablo Stanley, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) and adapted by DiceBear. Each browser generates them locally from the account ID.
+The forum, social feeds and administration console use [dice-thumb](https://dice-thumb.oswiigo.com/) pixel avatars. The forum server fetches and caches the default PNG from dice-thumb using only the public numeric account ID. It does not forward the visitor’s IP address. The browser loads the image from the forum’s own domain. Account 2 matches [avatar 2](https://dice-thumb.oswiigo.com/v1/2.png). Uploaded pictures take priority. If an upload cannot load, the forum tries the default avatar, then a local placeholder. Choose **Edit avatar** in the account menu to upload a PNG, JPEG or WebP, adjust the crop or restore the default. See the [avatar license](https://dice-thumb.oswiigo.com/docs#license) for commercial attribution and lifetime licensing options.
 
 For public access, terminate HTTPS at a reverse proxy, set `PUBLIC_ORIGIN` to the exact site origin, and keep the API out of caches. Run one writer per database. Back up the entire data directory together with the matching database before upgrading. See [storage and recovery](docs/DATABASES.md) and the [configuration template](.env.example).
 

@@ -27,6 +27,7 @@ import (
 const version = "0.9.0"
 
 type app struct {
+	thumbs                              *diceThumb
 	gate                                sync.RWMutex
 	db                                  *DB
 	root, dir, token, origin            string
@@ -61,7 +62,7 @@ func openApp(root, dir, origin, host string) (*app, error) {
 		}
 		origin = u.Scheme + "://" + strings.ToLower(u.Host)
 	}
-	a := &app{root: root, dir: dir, origin: origin, external: origin != "" || !loopback(host), g: newGuards()}
+	a := &app{root: root, dir: dir, origin: origin, external: origin != "" || !loopback(host), g: newGuards(), thumbs: newDiceThumb()}
 	a.assetsOK = regular(filepath.Join(root, "dist", "index.html"))
 	a.dataOK = probeDirectory(dir)
 	a.mediaOK = a.dataOK && probeDirectory(filepath.Join(dir, "media"))
@@ -232,6 +233,10 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Origin") != origin || fetch != "" && fetch != "same-origin" && fetch != "none" {
 			fail(403, "invalid_origin", "Use the configured forum origin.")
 		}
+	}
+	if strings.HasPrefix(p, "/avatars/dice-thumb/") {
+		a.thumbs.ServeHTTP(w, r)
+		return
 	}
 	c := &C{R: r, W: w, Dir: a.dir, Origin: origin, In: M{}}
 	api := strings.HasPrefix(p, "/api/")

@@ -183,13 +183,13 @@ test('avatar enrichment uses one digest-only query for unique people, never for 
   assert.equal(count, 1);
 });
 
-test('Open Peeps defaults are local, stable per account and independent of display names', () => {
-  const avatar = seedAvatar(2);
-  assert.match(avatar, /^data:image\/svg\+xml;/);
-  const svg = decodeURIComponent(avatar.slice(avatar.indexOf(',') + 1));
-  assert.match(svg, /<dc:title>Open Peeps<\/dc:title>/);
-  assert.match(svg, /creativecommons\.org\/publicdomain\/zero\/1\.0\//);
-  assert.doesNotMatch(svg, /(?:href|src)="https?:/i);
-  assert.notEqual(avatar, seedAvatar(3));
-  assert.equal(avatar, seedAvatar('2'));
+test('default avatars are same-origin PNG URLs keyed by the public numeric ID', () => {
+  assert.equal(seedAvatar(2), '/avatars/dice-thumb/2.png');
+  assert.equal(seedAvatar('2'), seedAvatar(2));
+  assert.equal(seedAvatar('002'), '/avatars/dice-thumb/002.png');
+  const longest = '9'.repeat(128);
+  assert.equal(seedAvatar(longest), `/avatars/dice-thumb/${longest}.png`);
+  for (const invalid of [undefined, null, '', 'unknown', -1, 1.5, ' 2', '2?extra', '../2', longest + '1']) {
+    assert.equal(seedAvatar(invalid), '/avatars/dice-thumb/0.png');
+  }
 });

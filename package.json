@@ -17,8 +17,6 @@
     "package": "node scripts/build-distribution.mjs"
   },
   "devDependencies": {
-    "@dicebear/core": "9.4.3",
-    "@dicebear/open-peeps": "9.4.3",
     "@vitejs/plugin-react": "6.4.0",
     "lucide-react": "1.95.0",
     "react": "19.3.1",

@@ -1,7 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Camera, ImagePlus, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import { api, Avatar, ErrorNote, Modal, useAction, useForum } from './ui';
-import { seedAvatar } from './avatarSeed';
 import './avatar.css';
 
 export function AvatarButton({ onOpen }) {
@@ -190,7 +189,7 @@ export function AvatarEditor() {
           <CropPreview image={image} crop={crop} setCrop={setCrop} busy={busy} canvas={canvas} />
         ) : (
           <>
-            {reset ? <img className="avatar" alt="" src={seedAvatar(user.id)} /> : <Avatar person={user} />}
+            <Avatar person={user} defaultOnly={reset} />
             <small>
               {reset
                 ? t('Default avatar preview', '默认头像预览')

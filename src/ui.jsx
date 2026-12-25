@@ -180,24 +180,32 @@ export function Language() {
     </button>
   );
 }
-export function Avatar({ person }) {
-  const {
-    state: { user },
-  } = useForum();
-  const [failed, setFailed] = useState(null);
-  // Cached posts may still carry an older URL after the viewer changes or resets their avatar.
-  const src = (user?.id === person.id ? user : person).avatarUrl;
-  const custom = src && src !== failed;
+// A fixed local silhouette is available even if both image requests fail.
+const avatarPlaceholder =
+  'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="%23859ab9"%3E%3Cpath fill="%23e7edf6" d="M0 0h48v48H0z"/%3E%3Ccircle cx="24" cy="17" r="9"/%3E%3Ccircle cx="24" cy="47" r="18"/%3E%3C/svg%3E';
+
+function AvatarImage({ upload, fallback }) {
+  const [src, setSrc] = useState(upload || fallback);
   return (
     <img
       className="avatar"
       alt=""
       width={45}
       height={45}
-      src={custom ? src : seedAvatar(person.id)}
-      onError={custom ? () => setFailed(src) : undefined}
+      src={src}
+      onError={src === avatarPlaceholder ? undefined : () => setSrc(src === fallback ? avatarPlaceholder : fallback)}
     />
   );
+}
+
+export function Avatar({ person, defaultOnly = false }) {
+  const {
+    state: { user },
+  } = useForum();
+  // Cached posts may still carry an older URL after the viewer changes or resets their avatar.
+  const upload = defaultOnly ? null : (user?.id === person.id ? user : person).avatarUrl;
+  const fallback = seedAvatar(person.id);
+  return <AvatarImage key={fallback + (upload || '')} upload={upload} fallback={fallback} />;
 }
 export function Member({ person }) {
   const { t } = useForum();

@@ -17,7 +17,7 @@ function dimensions(width, height) {
 // No external tools are invoked and no caller-supplied path is ever opened.
 // Profile images retain the rendering data, without location, author,
 // thumbnail and other optional metadata included by cameras and editors.
-function png(bytes, clean) {
+export function png(bytes, clean) {
   const parts = clean ? [bytes.subarray(0, 8)] : null;
   check(bytes.subarray(0, 8).toString('hex') === '89504e470d0a1a0a');
   let width, height, bits, interlace, indexed, palette;
